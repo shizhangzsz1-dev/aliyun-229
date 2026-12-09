@@ -5,3 +5,20 @@ services:
   sub2api:
     security_opt:
       - seccomp=unconfined
+    ports: !override
+      - "127.0.0.1:18080:8080"
+  sub2api-proxy:
+    image: node:22-alpine
+    container_name: sub2api-proxy
+    restart: unless-stopped
+    security_opt:
+      - seccomp=unconfined
+    command: ["node", "/app/server.mjs"]
+    volumes:
+      - ./proxy/server.mjs:/app/server.mjs:ro
+    ports:
+      - "${BIND_HOST:-0.0.0.0}:${SERVER_PORT:-8080}:8080"
+    depends_on:
+      - sub2api
+    networks:
+      - sub2api-network
