@@ -1,0 +1,61 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: egress-proxy
+  namespace: apps
+  labels:
+    app: egress-proxy
+spec:
+  ports:
+    - name: auto
+      port: 7890
+      targetPort: 7890
+      protocol: TCP
+    - name: sg
+      port: 7891
+      targetPort: 7891
+      protocol: TCP
+    - name: jp
+      port: 7892
+      targetPort: 7892
+      protocol: TCP
+    - name: us
+      port: 7893
+      targetPort: 7893
+      protocol: TCP
+    - name: tw
+      port: 7894
+      targetPort: 7894
+      protocol: TCP
+    - name: sg-own
+      port: 7895
+      targetPort: 7895
+      protocol: TCP
+---
+apiVersion: v1
+kind: Endpoints
+metadata:
+  name: egress-proxy
+  namespace: apps
+subsets:
+  - addresses:
+      - ip: 10.244.0.1
+    ports:
+      - name: auto
+        port: 7890
+        protocol: TCP
+      - name: sg
+        port: 7891
+        protocol: TCP
+      - name: jp
+        port: 7892
+        protocol: TCP
+      - name: us
+        port: 7893
+        protocol: TCP
+      - name: tw
+        port: 7894
+        protocol: TCP
+      - name: sg-own
+        port: 7895
+        protocol: TCP

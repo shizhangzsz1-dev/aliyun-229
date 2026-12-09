@@ -1,0 +1,7 @@
+services:
+  postgres:
+    security_opt:
+      - seccomp=unconfined
+  sub2api:
+    security_opt:
+      - seccomp=unconfined

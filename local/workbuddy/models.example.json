@@ -1,0 +1,167 @@
+[
+  {
+    "id": "gpt-6",
+    "name": "shizhang-openai-gpt-6",
+    "vendor": "Sub2API",
+    "url": "http://<SUB2API_HOST>:8080/v1/chat/completions",
+    "apiKey": "<SK_OPENAI>",
+    "supportsToolCall": true,
+    "supportsImages": true,
+    "supportsReasoning": false,
+    "useCustomProtocol": false
+  },
+  {
+    "id": "gpt-6.2-sol",
+    "name": "shizhang-openai-gpt-6.2-sol",
+    "vendor": "Sub2API",
+    "url": "http://<SUB2API_HOST>:8080/v1/chat/completions",
+    "apiKey": "<SK_OPENAI>",
+    "supportsToolCall": true,
+    "supportsImages": true,
+    "supportsReasoning": false,
+    "useCustomProtocol": false
+  },
+  {
+    "id": "gpt-6.2-astra",
+    "name": "shizhang-openai-gpt-6.2-astra",
+    "vendor": "Sub2API",
+    "url": "http://<SUB2API_HOST>:8080/v1/chat/completions",
+    "apiKey": "<SK_OPENAI>",
+    "supportsToolCall": true,
+    "supportsImages": true,
+    "supportsReasoning": false,
+    "useCustomProtocol": false
+  },
+  {
+    "id": "gpt-6-astra",
+    "name": "shizhang-openai-gpt-6-astra",
+    "vendor": "Sub2API",
+    "url": "http://<SUB2API_HOST>:8080/v1/chat/completions",
+    "apiKey": "<SK_OPENAI>",
+    "supportsToolCall": true,
+    "supportsImages": true,
+    "supportsReasoning": false,
+    "useCustomProtocol": false
+  },
+  {
+    "id": "gpt-6-sol",
+    "name": "shizhang-openai-gpt-6-sol",
+    "vendor": "Sub2API",
+    "url": "http://<SUB2API_HOST>:8080/v1/chat/completions",
+    "apiKey": "<SK_OPENAI>",
+    "supportsToolCall": true,
+    "supportsImages": true,
+    "supportsReasoning": false,
+    "useCustomProtocol": false
+  },
+  {
+    "id": "gpt-5.6",
+    "name": "shizhang-openai-gpt-5.6",
+    "vendor": "Sub2API",
+    "url": "http://<SUB2API_HOST>:8080/v1/chat/completions",
+    "apiKey": "<SK_OPENAI>",
+    "supportsToolCall": true,
+    "supportsImages": true,
+    "supportsReasoning": false,
+    "useCustomProtocol": false
+  },
+  {
+    "id": "claude-opus-5-5",
+    "name": "shizhang-antigravity-claude-opus-5-5",
+    "vendor": "Sub2API",
+    "url": "http://<SUB2API_HOST>:8080/v1/chat/completions",
+    "apiKey": "<SK_ANTIGRAVITY>",
+    "supportsToolCall": true,
+    "supportsImages": true,
+    "supportsReasoning": false,
+    "useCustomProtocol": false
+  },
+  {
+    "id": "claude-sonnet-5-5",
+    "name": "shizhang-antigravity-claude-sonnet-5-5",
+    "vendor": "Sub2API",
+    "url": "http://<SUB2API_HOST>:8080/v1/chat/completions",
+    "apiKey": "<SK_ANTIGRAVITY>",
+    "supportsToolCall": true,
+    "supportsImages": true,
+    "supportsReasoning": false,
+    "useCustomProtocol": false
+  },
+  {
+    "id": "gemini-3-flash",
+    "name": "shizhang-antigravity-gemini-3-flash",
+    "vendor": "Sub2API",
+    "url": "http://<SUB2API_HOST>:8080/v1/chat/completions",
+    "apiKey": "<SK_ANTIGRAVITY>",
+    "supportsToolCall": true,
+    "supportsImages": true,
+    "supportsReasoning": false,
+    "useCustomProtocol": false
+  },
+  {
+    "id": "gemini-2.5-flash",
+    "name": "shizhang-antigravity-gemini-2.5-flash",
+    "vendor": "Sub2API",
+    "url": "http://<SUB2API_HOST>:8080/v1/chat/completions",
+    "apiKey": "<SK_ANTIGRAVITY>",
+    "supportsToolCall": true,
+    "supportsImages": true,
+    "supportsReasoning": false,
+    "useCustomProtocol": false
+  },
+  {
+    "id": "grok-4.7",
+    "name": "shizhang-grok-4.7",
+    "vendor": "Sub2API",
+    "url": "http://<SUB2API_HOST>:8080/v1/chat/completions",
+    "apiKey": "<SK_GROK>",
+    "supportsToolCall": true,
+    "supportsImages": true,
+    "supportsReasoning": false,
+    "useCustomProtocol": false
+  },
+  {
+    "id": "grok-4.6",
+    "name": "shizhang-grok-4.6",
+    "vendor": "Sub2API",
+    "url": "http://<SUB2API_HOST>:8080/v1/chat/completions",
+    "apiKey": "<SK_GROK>",
+    "supportsToolCall": true,
+    "supportsImages": true,
+    "supportsReasoning": false,
+    "useCustomProtocol": false
+  },
+  {
+    "id": "grok-4.5",
+    "name": "shizhang-grok-4.5",
+    "vendor": "Sub2API",
+    "url": "http://<SUB2API_HOST>:8080/v1/chat/completions",
+    "apiKey": "<SK_GROK>",
+    "supportsToolCall": true,
+    "supportsImages": true,
+    "supportsReasoning": false,
+    "useCustomProtocol": false
+  },
+  {
+    "id": "grok-4.20-0309-reasoning",
+    "name": "shizhang-grok-4.20-0309-reasoning",
+    "vendor": "Sub2API",
+    "url": "http://<SUB2API_HOST>:8080/v1/chat/completions",
+    "apiKey": "<SK_GROK>",
+    "supportsToolCall": true,
+    "supportsImages": true,
+    "supportsReasoning": false,
+    "useCustomProtocol": false
+  },
+  {
+    "id": "grok-4.20-0309-non-reasoning",
+    "name": "shizhang-grok-4.20-0309-non-reasoning",
+    "vendor": "Sub2API",
+    "url": "http://<SUB2API_HOST>:8080/v1/chat/completions",
+    "apiKey": "<SK_GROK>",
+    "supportsToolCall": true,
+    "supportsImages": true,
+    "supportsReasoning": false,
+    "useCustomProtocol": false
+  }
+]
