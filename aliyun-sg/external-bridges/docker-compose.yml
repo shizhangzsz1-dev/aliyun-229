@@ -1,0 +1,30 @@
+# 两个对接口都只绑隧道内网 10.88.0.2，不对公网开放。
+# 它们不存数据、不存文件，只负责把集群里的访问转到新加坡外部服务。
+services:
+  mysql-bridge:
+    image: node:22-alpine
+    container_name: external-mysql-bridge
+    restart: unless-stopped
+    network_mode: host
+    security_opt:
+      - seccomp=unconfined
+    working_dir: /app
+    volumes:
+      - /opt/external-bridges/mysql-bridge.mjs:/app/mysql-bridge.mjs:ro
+    env_file:
+      - /opt/external-bridges/mysql.env
+    command: ["node", "/app/mysql-bridge.mjs"]
+
+  oss-bridge:
+    image: node:22-alpine
+    container_name: external-oss-bridge
+    restart: unless-stopped
+    network_mode: host
+    security_opt:
+      - seccomp=unconfined
+    working_dir: /app
+    volumes:
+      - /opt/external-bridges/oss-bridge.mjs:/app/oss-bridge.mjs:ro
+    env_file:
+      - /opt/external-bridges/oss.env
+    command: ["node", "/app/oss-bridge.mjs"]

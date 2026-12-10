@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-11T01:24:00+08:00",
+  "updated_at": "2026-12-11T01:50:00+08:00",
   "cluster": {
     "name": "copenroute-swarm",
     "primary_domain": "copenroute.cc",
@@ -104,6 +104,7 @@
         { "name": "sub2api-proxy", "dir": "/opt/sub2api/proxy", "ports": ["0.0.0.0:8080"] },
         { "name": "singbox-vpn", "dir": "/opt/singbox", "ports": ["443"] },
         { "name": "sg-egress-proxy", "dir": "/opt/sg-egress-proxy", "ports": ["10.88.0.2:18088"] },
+        { "name": "external-mysql-bridge", "dir": "/opt/external-bridges", "ports": ["10.88.0.2:3306"], "note": "forwards to Singapore RDS, stores nothing" },
         { "name": "docker-tcp-bridge", "ports": ["10.88.0.2:2375"] },
         { "name": "beszel-agent", "dir": "/opt/beszel-agent", "ports": ["10.88.0.2:45876"] }
       ],
@@ -317,6 +318,19 @@
       "database": "runcc_invite",
       "user": "invite_app",
       "consumer": "byteplus-id:/opt/runcc-relay"
+    },
+    "admin_mysql_rds": {
+      "host": "rm-t4njmkqywjl160zbdbo.mysql.singapore.rds.aliyuncs.com",
+      "port": 3306,
+      "database": "ruoyi-vue-pro",
+      "status": "not-imported",
+      "bridge": "10.88.0.2:3306",
+      "note": "Existing invite_app and platform_ro accounts cannot create or see this database. Import is blocked until an admin account is provided."
+    },
+    "external_oss": {
+      "status": "not-configured",
+      "bridge_reserved": "10.88.0.2:9000",
+      "note": "Bridge code is ready. Real OSS endpoint is not configured, so the container is not started."
     },
     "runcc_upstream": {
       "origin": "https://shizhangxylab.com",
