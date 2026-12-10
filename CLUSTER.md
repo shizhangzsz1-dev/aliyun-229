@@ -1,0 +1,118 @@
+# 7-Node Cross-Cloud Cluster Operations Manual (`copenroute.cc`)
+
+本手册面向人类运维与 AI 编程助手（Claude Code / Codex / Antigravity / WorkBuddy 等），提供可直接执行的多机操作、服务定位与排障约定。机器可读的完整节点元数据见 [inventory/nodes.json](./inventory/nodes.json)。
+
+> 安全原则：本仓库仅记录拓扑、域名、内网隧道 IP、目录路径与脱敏模板；**不包含任何密码、API Key、HMAC 密钥、数据库口令或 SSH 私钥**。所有敏感凭据仅存在于服务器对应 `/opt/<service>/.env` 或本机 `~/.ssh/`。
+
+---
+
+## 1. SSH 接入方式
+
+所有节点统一使用私钥 `~/.ssh/id_ed25519_herdr` 与用户 `root` 免密登录。完整 SSH 配置模板见 [local/ssh/config.example](./local/ssh/config.example)。
+
+```bash
+ssh -o BatchMode=yes byteplus-id   # 雅加达 Master (69.5.0.209)
+ssh -o BatchMode=yes aliyun-sg     # 新加坡 Worker (47.236.36.166)
+ssh -o BatchMode=yes aliyun-sh     # 上海 Worker   (47.103.105.126)
+ssh -o BatchMode=yes aliyun-hz     # 杭州 Worker   (47.98.17.245)
+ssh -o BatchMode=yes aliyun-229    # 杭州229 Worker (121.43.152.229, 兼跳板机)
+ssh -o BatchMode=yes aliyun-236    # 杭州236 Worker (114.215.203.236, 经 aliyun-229 ProxyJump 到 172.28.198.84)
+ssh -o BatchMode=yes aliyun-136    # 杭州136 Worker (121.199.175.136, 经 aliyun-229 ProxyJump 到 172.28.198.86)
+```
+
+---
+
+## 2. 节点清单与分级调度
+
+| SSH 别名 | 显示名 | 公网 IP | VPC 内网 IP | 隧道网卡 / IP | 规格 | OS / Docker | Swarm 角色与标签 |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `byteplus-id` | 雅加达-Master | `69.5.0.209` | — | `tun0..tun5` (`10.88.0.1`) | 8C / 15G / 40G | CentOS 7 (3.10) / `26.1.4` | **Leader** `tier=heavy, network=overseas, purpose=core-gateway, region=id, role=master` |
+| `aliyun-sg` | 新加坡-Worker | `47.236.36.166` | — | `tun0` (`10.88.0.2`) | 2C / 3.6G + 4G Swap | CentOS 7 (3.10) / `26.1.4` | Worker `tier=medium, network=overseas, purpose=ai-proxy-edge, region=sg, role=worker` |
+| `aliyun-sh` | 上海-Worker | `47.103.105.126` | — | `tun1` (`10.88.0.6`) | 2C / 1.6G + 4G Swap | Ubuntu 24.04 (6.8) / `29.1.3` | Worker `tier=light, network=china, purpose=cn-general, region=cn-sh, role=worker` |
+| `aliyun-hz` | 杭州-Worker | `47.98.17.245` | — | `tun2` (`10.88.0.10`) | 2C / 1.8G + 2G Swap | Alibaba Cloud Linux 3 / `26.1.3` | Worker `tier=light, network=china, purpose=cn-oss-edge, region=cn-hz, role=worker` |
+| `aliyun-229` | 杭州229-Worker | `121.43.152.229` | `172.28.198.85` | `tun3` (`10.88.0.14`) | 4C / 7.2G / 40G | Ubuntu 26.04 (7.0) / `29.1.3` | Worker `tier=medium, network=china, purpose=cn-legacy-worker, region=cn-hz, role=worker` |
+| `aliyun-236` | 杭州236-Worker | `114.215.203.236` | `172.28.198.84` | `tun4` (`10.88.0.18`) | 2C / 3.5G / 40G | Ubuntu 26.04 (7.0) / `29.1.3` | Worker `tier=light, network=china, purpose=cn-legacy-worker, region=cn-hz, role=worker` |
+| `aliyun-136` | 杭州136-Worker | `121.199.175.136` | `172.28.198.86` | `tun5` (`10.88.0.22`) | 2C / 3.5G / 40G | Ubuntu 26.04 (7.0) / `29.1.3` | Worker `tier=light, network=china, purpose=cn-legacy-worker, region=cn-hz, role=worker` |
+
+### 业务落位建议（Placement Constraints）
+- **重型海外核心 / 网关 / 数据库 / 面板** → `node.labels.tier == heavy`（`byteplus-id`）
+- **AI 网关 / 代理 / 香港新加坡低延迟回源** → `node.labels.purpose == ai-proxy-edge`（`aliyun-sg`）
+- **国内通用轻量任务 / 爬虫 / Webhook** → `node.labels.purpose == cn-general`（`aliyun-sh`）
+- **国内杭州 OSS 内网 / 边缘转发** → `node.labels.purpose == cn-oss-edge`（`aliyun-hz`）
+- **国内中大型任务（临时并存旧 K8s）** → `node.labels.purpose == cn-legacy-worker`（`aliyun-229/236/136`）
+
+---
+
+## 3. 域名与服务总表
+
+所有对外 HTTPS 统一由雅加达主节点 Caddy（`/opt/caddy/Caddyfile`，Cloudflare DNS `A -> 69.5.0.209`，`proxied: false`）终结 TLS 并自动签发 Let's Encrypt 证书：
+
+| 域名 | 宿主机 | 内部反代目标 | 目录 | 说明 |
+| :--- | :--- | :--- | :--- | :--- |
+| `https://agent.copenroute.cc` | `byteplus-id` | `127.0.0.1:3065` | `/opt/agent2api` | Agent2API |
+| `https://vm.copenroute.cc` | `byteplus-id` | `127.0.0.1:8787` | `/opt/vm2api` | VM2API + PG18 + 双 Redis 8 |
+| `https://sub.copenroute.cc` | `aliyun-sg` | `10.88.0.2:8080` | `/opt/sub2api` | Sub2API（经 `sub2api-proxy` 清洗 WorkBuddy 重复 JSON Key） |
+| `https://panel.copenroute.cc` | `byteplus-id` | `127.0.0.1:8807` | `/opt/dpanel` | 中文 DPanel（已接全部 7 台节点） |
+| `https://panel.copenroute.cc/monitor/` | `byteplus-id` | `127.0.0.1:8090` | `/opt/beszel` | Beszel 监控面板（已接全部 7 台节点） |
+| `https://runcc.copenroute.cc` | `byteplus-id` | `127.0.0.1:8790` | `/opt/runcc-shell` | 财神庙反代壳（Node 22 + SQLite，经 `10.88.0.2:18088` 回源上游；配套 `/opt/runcc-relay` `127.0.0.1:8788` 写入新加坡 RDS） |
+
+后台定时任务：
+- `byteplus-id`: `*/15 * * * * /opt/vendor-sync/run.sh >> /var/log/vendor-sync.log 2>&1`（环境文件 `/etc/vendor-sync.env`）。
+
+---
+
+## 4. 关键环境注意事项（踩坑必读）
+
+1. **CentOS 7 内核 3.10（`byteplus-id` 与 `aliyun-sg`）**：
+   - 运行新版 Alpine/Debian 容器（`postgres:18-alpine`、`redis:8-alpine`、`node:22-alpine`、`caddy:2-alpine`、`dpanel`、`beszel`、`vm2api`、`agent2api`）必须添加：
+     ```yaml
+     security_opt:
+       - seccomp=unconfined
+     ```
+2. **跨云加密内网 Mesh（`10.88.0.0/24`）**：
+   - BytePlus 放行 TCP 22/80/443 但封禁 UDP 51820，因此所有 Worker 通过 SSH `-w X:X` 建立加密 L3 `tun` 隧道连回 `69.5.0.209`。
+   - 雅加达端持久化服务为 `/etc/systemd/system/mesh-tun{0..5}.service`；各 Worker 端为 `/etc/systemd/system/mesh-tunnel.service` + `/usr/local/bin/mesh-tunnel.sh`。
+   - 所有节点的 `docker-tcp-bridge`（`:2375`）、`beszel-agent`（`:45876`）、`sg-egress-proxy`（`:18088`）均**严格绑定私网 `10.88.0.x` 地址**，严禁绑定 `0.0.0.0`。
+3. **RunCC 上游回源必须走新加坡代理**：
+   - 上游 `shizhangxylab.com` / `akacode.org`（阿里云香港 `8.217.233.151`）会拦截雅加达 IP 返回 `403`。
+   - `runcc-shell` 通过 `HTTPS_PROXY=http://10.88.0.2:18088` + `NO_PROXY=127.0.0.1,localhost` + `node --use-env-proxy` 经新加坡 `sg-egress-proxy` 回源。
+4. **杭州三台旧 K8s 节点（`aliyun-229` / `aliyun-236` / `aliyun-136`）**：
+   - 与现有 K8s（`kubelet` + `containerd 2.2.2`）无损并存；操作 Docker 时**切勿停止 `kubelet` 或 `containerd`**，除非用户明确要求下线 K8s。
+
+---
+
+## 5. 常用运维命令
+
+### 查看全集群 Swarm 状态与节点标签
+```bash
+ssh byteplus-id 'docker node ls && for id in $(docker node ls -q); do docker node inspect "$id" --format "{{.Description.Hostname}} ({{.Status.Addr}}) -> {{.Spec.Labels}}"; done'
+```
+
+### 从雅加达主节点直接操作任意 Worker 的 Docker
+```bash
+ssh byteplus-id 'docker -H tcp://10.88.0.2:2375 ps'   # 新加坡
+ssh byteplus-id 'docker -H tcp://10.88.0.6:2375 ps'   # 上海
+ssh byteplus-id 'docker -H tcp://10.88.0.10:2375 ps'  # 杭州
+ssh byteplus-id 'docker -H tcp://10.88.0.14:2375 ps'  # 杭州229
+ssh byteplus-id 'docker -H tcp://10.88.0.18:2375 ps'  # 杭州236
+ssh byteplus-id 'docker -H tcp://10.88.0.22:2375 ps'  # 杭州136
+```
+
+### 热重载 Caddy（修改 `/opt/caddy/Caddyfile` 后）
+```bash
+ssh byteplus-id 'docker exec caddy caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile'
+```
+
+### 排查隧道与 Beszel 监控状态
+```bash
+ssh byteplus-id 'ip -br addr | grep tun'
+# 任意 Worker 上重启隧道：
+ssh <alias> 'systemctl restart mesh-tunnel.service'
+```
+
+### 新增 Worker 节点标准流程（分配下一组 `/30`，例如 `tun6`: `10.88.0.25/30 <-> 10.88.0.26/30`）
+1. 在 `byteplus-id` 创建并启动 `/etc/systemd/system/mesh-tun6.service`（参考 [byteplus-id/mesh/mesh-tun.service.example](./byteplus-id/mesh/mesh-tun.service.example)）。
+2. 在新节点生成 `/root/.ssh/id_ed25519_mesh`，公钥追加到 `byteplus-id:/root/.ssh/authorized_keys`，部署 `/usr/local/bin/mesh-tunnel.sh` 与 `/etc/systemd/system/mesh-tunnel.service`（参考 [aliyun-sg/mesh/](./aliyun-sg/mesh/)）。
+3. 在新节点执行 `docker swarm join --token <WORKER_TOKEN> --advertise-addr 10.88.0.26 --listen-addr 10.88.0.26:2377 10.88.0.1:2377`。
+4. 在新节点启动仅绑定隧道 IP 的 `docker-tcp-bridge`（`10.88.0.26:2375`）与 `beszel-agent`（`10.88.0.26:45876`）。
+5. 在雅加达主节点为新节点打 Swarm 标签，并在 DPanel 与 Beszel 中注册。

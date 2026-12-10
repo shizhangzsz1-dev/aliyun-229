@@ -1,0 +1,15 @@
+services:
+  sg-egress-proxy:
+    image: node:22-alpine
+    container_name: sg-egress-proxy
+    restart: unless-stopped
+    network_mode: host
+    security_opt:
+      - seccomp=unconfined
+    working_dir: /app
+    volumes:
+      - /opt/sg-egress-proxy/proxy.mjs:/app/proxy.mjs:ro
+    environment:
+      - BIND_HOST=10.88.0.2
+      - BIND_PORT=18088
+    command: ["node", "/app/proxy.mjs"]

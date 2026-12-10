@@ -1,0 +1,13 @@
+[Unit]
+Description=Persistent L3 mesh tun<N> interface (10.88.0.<MASTER_OCTET>/30)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/sh -c 'ip link show tun<N> >/dev/null 2>&1 || ip tuntap add dev tun<N> mode tun; ip addr replace 10.88.0.<MASTER_OCTET>/30 dev tun<N>; ip link set tun<N> mtu 1400 up; sysctl -w net.ipv4.conf.tun<N>.rp_filter=0 >/dev/null 2>&1 || true'
+ExecStop=/bin/sh -c 'ip link del tun<N> 2>/dev/null || true'
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,15 @@
+services:
+  dpanel:
+    image: dpanel/dpanel:lite
+    container_name: dpanel
+    restart: unless-stopped
+    security_opt:
+      - seccomp=unconfined
+    ports:
+      - "127.0.0.1:8807:8080"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./data:/dpanel
+    environment:
+      - APP_NAME=dpanel
+      - TZ=Asia/Shanghai

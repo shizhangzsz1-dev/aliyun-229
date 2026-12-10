@@ -1,0 +1,20 @@
+services:
+  relay-writer:
+    image: node:22-alpine
+    container_name: runcc-relay-writer
+    restart: unless-stopped
+    security_opt:
+      - seccomp=unconfined
+    working_dir: /opt/runcc-relay
+    env_file:
+      - ./.dev.vars
+    environment:
+      - NODE_ENV=production
+      - RELAY_BIND=0.0.0.0
+      - PORT=8788
+      - TZ=Asia/Shanghai
+    ports:
+      - "127.0.0.1:8788:8788"
+    volumes:
+      - .:/opt/runcc-relay:ro
+    command: ["node", "/opt/runcc-relay/relay-writer.mjs"]

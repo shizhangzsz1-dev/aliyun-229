@@ -1,0 +1,13 @@
+services:
+  agent2api:
+    image: aimodcc/agent2api:latest
+    container_name: agent2api
+    restart: unless-stopped
+    security_opt:
+      - seccomp=unconfined
+    ports:
+      - "127.0.0.1:3065:3065"
+    volumes:
+      - ./data:/data
+    environment:
+      - TZ=Asia/Shanghai

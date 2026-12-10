@@ -1,0 +1,23 @@
+services:
+  runcc-shell:
+    image: node:22-alpine
+    container_name: runcc-shell
+    restart: unless-stopped
+    security_opt:
+      - seccomp=unconfined
+    network_mode: host
+    working_dir: /opt/runcc-shell
+    env_file:
+      - ./.env
+    environment:
+      - SHELL_BIND=127.0.0.1
+      - SHELL_PORT=8790
+      - SHELL_DATA_DIR=/opt/runcc-shell/data
+      - TZ=Asia/Shanghai
+      - NODE_OPTIONS=--dns-result-order=ipv4first
+      - HTTPS_PROXY=http://10.88.0.2:18088
+      - HTTP_PROXY=http://10.88.0.2:18088
+      - NO_PROXY=127.0.0.1,localhost
+    volumes:
+      - .:/opt/runcc-shell
+    command: ["node", "--experimental-sqlite", "--use-env-proxy", "/opt/runcc-shell/server.mjs"]

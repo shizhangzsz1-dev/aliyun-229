@@ -1,33 +1,50 @@
-# aliyun-229 Infrastructure & AI Gateway Configs
+# copenroute.cc 7-Node Cross-Cloud Cluster & AI Gateway Configs
 
-脱敏后的阿里云双节点（国内 K8s 集群 + 新加坡海外节点）部署配置与本地 WorkBuddy 模型模板。所有真实密码、API Key、VPN 私钥与 UUID 均已移除，仅保留结构与模板。
+脱敏后的 7 节点跨云集群（雅加达 Master + 新加坡 / 上海 / 杭州 6 台 Worker）完整拓扑清单、运维操作手册、核心服务部署配置与本地客户端模板。
+
+> **AI 助手 / 自动化工具入口**：请直接读取 [inventory/nodes.json](./inventory/nodes.json)（结构化 7 节点元数据与路由表）和 [CLUSTER.md](./CLUSTER.md)（SSH 接入、运维命令、踩坑说明与扩缩容流程）。所有真实密码、API Key、HMAC 密钥、VPN 私钥与 Token 均已脱敏移除。
 
 ## 目录结构
 
 ```text
 .
-├── aliyun-cn/
-│   ├── k8s/egress-proxy/service.yaml   # K8s 集群内网出口代理 Service + Endpoints (7890..7895)
-│   └── singbox/config.example.json     # 宿主机 sing-box 内网代理模板（仅监听 127.0.0.1 & 10.244.0.1）
-├── aliyun-sg/
-│   ├── sub2api/
-│   │   ├── docker-compose.yml          # Sub2API + PostgreSQL 18 + Redis 8
-│   │   ├── docker-compose.override.yml # CentOS 7 (kernel 3.10) seccomp=unconfined 兼容覆写
-│   │   └── .env.example                # 环境变量模板
-│   └── singbox-vpn/
-│       └── config.example.json         # VLESS + Reality 服务端模板 (TCP 443)
+├── README.md
+├── CLUSTER.md                                  # 7 节点运维手册与 AI 操作指南
+├── inventory/
+│   └── nodes.json                              # 机器可读的 7 节点清单、隧道拓扑、域名与服务映射
+├── byteplus-id/                                # 雅加达 Master (69.5.0.209, 8C/15G, Swarm Leader)
+│   ├── caddy/
+│   │   ├── Caddyfile                           # 全站 HTTPS 反代路由表 (copenroute.cc)
+│   │   └── docker-compose.yml
+│   ├── dpanel/docker-compose.yml               # 中文 DPanel 容器管理面板 (127.0.0.1:8807)
+│   ├── beszel/docker-compose.yml               # Beszel 监控中心与本机 Agent (127.0.0.1:8090)
+│   ├── agent2api/docker-compose.yml            # Agent2API (127.0.0.1:3065)
+│   ├── vm2api/docker-compose.yml               # VM2API + PG18 + 双 Redis 8 (127.0.0.1:8787)
+│   ├── runcc-shell/
+│   │   ├── docker-compose.yml                  # 财神庙反代壳 (127.0.0.1:8790, 经新加坡代理回源)
+│   │   ├── server.mjs                          # Node 22 + node:sqlite Durable Object 运行时
+│   │   └── .env.example
+│   ├── runcc-relay/
+│   │   ├── docker-compose.yml                  # 中继写入服务 (127.0.0.1:8788 -> 新加坡 RDS)
+│   │   └── .dev.vars.example
+│   └── mesh/mesh-tun.service.example           # Master 侧持久 L3 tun 接口模板
+├── aliyun-sg/                                  # 新加坡 Worker (47.236.36.166, 2C/3.6G)
+│   ├── sub2api/                                # Sub2API + WorkBuddy JSON 清洗流式代理
+│   ├── singbox-vpn/                            # VLESS + Reality 服务端模板 (TCP 443)
+│   ├── sg-egress-proxy/                        # 私网 HTTP CONNECT 出口代理 (10.88.0.2:18088)
+│   ├── beszel-agent/docker-compose.yml         # Worker 监控 Agent 模板
+│   └── mesh/                                   # Worker 侧加密 SSH L3 隧道脚本与 systemd 模板
+├── aliyun-cn/                                  # 杭州旧 K8s 集群内网出口代理配置
+│   ├── k8s/egress-proxy/service.yaml
+│   └── singbox/config.example.json
 └── local/
-    └── workbuddy/
-        └── models.example.json         # WorkBuddy ~/.workbuddy/models.json 接入模板
+    ├── ssh/config.example                      # 7 节点 ~/.ssh/config 免密与 ProxyJump 模板
+    └── workbuddy/models.example.json           # WorkBuddy 22 模型接入模板 (https://sub.copenroute.cc)
 ```
 
-## 部署要点
+## 快速入口
 
-1. **国内 K8s 集群 (`aliyun-cn`)**：
-   - `sing-box` 仅绑定 `127.0.0.1` 与 `10.244.0.1`（不暴露到公网网卡），通过 `aliyun-cn/k8s/egress-proxy/service.yaml` 供集群内 Pod 访问（`egress-proxy.apps.svc.cluster.local:7890..7895`）。
-   - 端口 `7895` 指向新加坡自建 VLESS + Reality 节点。
-2. **新加坡节点 (`aliyun-sg`)**：
-   - `sub2api` 部署于 `/opt/sub2api`，因 CentOS 7 内核 3.10 与新版 `postgres:18-alpine` 默认 seccomp 不兼容，需配合 `docker-compose.override.yml` 启动。
-   - `singbox-vpn` 监听 `443/tcp`，需在阿里云安全组放行 TCP `443`。
-3. **本地 WorkBuddy (`local/workbuddy`)**：
-   - 将 `models.example.json` 中的 `<SUB2API_HOST>` 与 `<SK_*>` 替换为实际值后合并进 `~/.workbuddy/models.json`，WorkBuddy 会通过文件监听自动热加载。
+- **管理面板（DPanel）**：`https://panel.copenroute.cc`
+- **节点监控（Beszel）**：`https://panel.copenroute.cc/monitor/`
+- **AI 网关**：`https://sub.copenroute.cc` / `https://agent.copenroute.cc` / `https://vm.copenroute.cc`
+- **业务反代壳**：`https://runcc.copenroute.cc`

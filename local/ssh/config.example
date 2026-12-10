@@ -1,0 +1,52 @@
+# Copy into ~/.ssh/config and ensure ~/.ssh/id_ed25519_herdr exists (chmod 600).
+
+Host byteplus-id
+    HostName 69.5.0.209
+    User root
+    IdentityFile ~/.ssh/id_ed25519_herdr
+    IdentitiesOnly yes
+    ServerAliveInterval 30
+
+Host aliyun-sg
+    HostName 47.236.36.166
+    User root
+    IdentityFile ~/.ssh/id_ed25519_herdr
+    IdentitiesOnly yes
+    ServerAliveInterval 30
+
+Host aliyun-sh
+    HostName 47.103.105.126
+    User root
+    IdentityFile ~/.ssh/id_ed25519_herdr
+    IdentitiesOnly yes
+    ServerAliveInterval 30
+
+Host aliyun-hz
+    HostName 47.98.17.245
+    User root
+    IdentityFile ~/.ssh/id_ed25519_herdr
+    IdentitiesOnly yes
+    ServerAliveInterval 30
+
+Host aliyun-229
+    HostName 121.43.152.229
+    User root
+    IdentityFile ~/.ssh/id_ed25519_herdr
+    IdentitiesOnly yes
+    ServerAliveInterval 30
+
+Host aliyun-236
+    HostName 172.28.198.84
+    User root
+    ProxyJump aliyun-229
+    IdentityFile ~/.ssh/id_ed25519_herdr
+    IdentitiesOnly yes
+    ServerAliveInterval 30
+
+Host aliyun-136
+    HostName 172.28.198.86
+    User root
+    ProxyJump aliyun-229
+    IdentityFile ~/.ssh/id_ed25519_herdr
+    IdentitiesOnly yes
+    ServerAliveInterval 30

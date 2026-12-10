@@ -1,0 +1,49 @@
+{
+    email admin@copenroute.cc
+}
+
+agent.copenroute.cc {
+    reverse_proxy 127.0.0.1:3065 {
+        flush_interval -1
+    }
+}
+
+vm.copenroute.cc {
+    reverse_proxy 127.0.0.1:8787 {
+        flush_interval -1
+    }
+}
+
+sub.copenroute.cc {
+    reverse_proxy 10.88.0.2:8080 {
+        flush_interval -1
+    }
+}
+
+panel.copenroute.cc {
+    request_body {
+        max_size 50MB
+    }
+
+    handle_path /monitor* {
+        reverse_proxy 127.0.0.1:8090 {
+            flush_interval -1
+            transport http {
+                read_timeout 360s
+            }
+        }
+    }
+
+    handle {
+        reverse_proxy 127.0.0.1:8807 {
+            flush_interval -1
+        }
+    }
+}
+
+runcc.copenroute.cc {
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:8790 {
+        flush_interval -1
+    }
+}

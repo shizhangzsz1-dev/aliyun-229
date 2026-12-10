@@ -1,0 +1,19 @@
+#!/bin/bash
+set -euo pipefail
+TUN_NUM="${TUN_NUM:-0}"
+WORKER_TUN_IP="${WORKER_TUN_IP:-10.88.0.2/30}"
+MASTER_PUBLIC_IP="${MASTER_PUBLIC_IP:-69.5.0.209}"
+
+ip link show "tun${TUN_NUM}" >/dev/null 2>&1 || ip tuntap add dev "tun${TUN_NUM}" mode tun
+ip addr replace "${WORKER_TUN_IP}" dev "tun${TUN_NUM}"
+ip link set "tun${TUN_NUM}" mtu 1400 up
+sysctl -w "net.ipv4.conf.tun${TUN_NUM}.rp_filter=0" >/dev/null 2>&1 || true
+ip route replace 10.88.0.0/24 dev "tun${TUN_NUM}"
+
+exec ssh -i /root/.ssh/id_ed25519_mesh \
+  -o BatchMode=yes \
+  -o IdentitiesOnly=yes \
+  -o ServerAliveInterval=10 \
+  -o ServerAliveCountMax=3 \
+  -o TCPKeepAlive=yes \
+  -N -w "${TUN_NUM}:${TUN_NUM}" "root@${MASTER_PUBLIC_IP}"
