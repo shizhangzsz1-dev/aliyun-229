@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-10T23:20:00+08:00",
+  "updated_at": "2026-12-11T01:24:00+08:00",
   "cluster": {
     "name": "copenroute-swarm",
     "primary_domain": "copenroute.cc",
@@ -102,7 +102,7 @@
       "services": [
         { "name": "sub2api", "dir": "/opt/sub2api", "ports": ["127.0.0.1:18080"] },
         { "name": "sub2api-proxy", "dir": "/opt/sub2api/proxy", "ports": ["0.0.0.0:8080"] },
-        { "name": "singbox-vpn", "dir": "/opt/singbox-vpn", "ports": ["443"] },
+        { "name": "singbox-vpn", "dir": "/opt/singbox", "ports": ["443"] },
         { "name": "sg-egress-proxy", "dir": "/opt/sg-egress-proxy", "ports": ["10.88.0.2:18088"] },
         { "name": "docker-tcp-bridge", "ports": ["10.88.0.2:2375"] },
         { "name": "beszel-agent", "dir": "/opt/beszel-agent", "ports": ["10.88.0.2:45876"] }
@@ -221,12 +221,9 @@
       "beszel_agent": "10.88.0.14:45876",
       "services": [
         { "name": "docker-tcp-bridge", "ports": ["10.88.0.14:2375"] },
-        { "name": "beszel-agent", "dir": "/opt/beszel-agent", "ports": ["10.88.0.14:45876"] },
-        { "name": "legacy-k8s-control-plane", "type": "systemd", "unit": "kubelet" },
-        { "name": "singbox", "type": "docker" },
-        { "name": "kin-01", "type": "docker" }
+        { "name": "beszel-agent", "dir": "/opt/beszel-agent", "ports": ["10.88.0.14:45876"] }
       ],
-      "notes": "Runs legacy K8s control-plane alongside Docker Swarm worker. Serves as SSH ProxyJump bastion for aliyun-236 and aliyun-136. Do not stop kubelet/containerd without user confirmation."
+      "notes": "Old K8s, singbox and kin-01 were removed by 2026-12-11. kubelet is inactive. Still a Swarm worker and the SSH jump host for aliyun-236 and aliyun-136. Swarm label purpose=cn-legacy-worker is stale."
     },
     {
       "id": "aliyun-236",
@@ -262,10 +259,9 @@
       "beszel_agent": "10.88.0.18:45876",
       "services": [
         { "name": "docker-tcp-bridge", "ports": ["10.88.0.18:2375"] },
-        { "name": "beszel-agent", "dir": "/opt/beszel-agent", "ports": ["10.88.0.18:45876"] },
-        { "name": "legacy-k8s-worker", "type": "systemd", "unit": "kubelet" }
+        { "name": "beszel-agent", "dir": "/opt/beszel-agent", "ports": ["10.88.0.18:45876"] }
       ],
-      "notes": "Same Hangzhou VPC as aliyun-229. Runs legacy K8s worker alongside Docker Swarm worker. Do not stop kubelet/containerd without user confirmation."
+      "notes": "Same Hangzhou VPC as aliyun-229. Old K8s removed by 2026-12-11; kubelet is inactive. Still a Swarm worker. Swarm label purpose=cn-legacy-worker is stale."
     },
     {
       "id": "aliyun-136",
@@ -301,10 +297,9 @@
       "beszel_agent": "10.88.0.22:45876",
       "services": [
         { "name": "docker-tcp-bridge", "ports": ["10.88.0.22:2375"] },
-        { "name": "beszel-agent", "dir": "/opt/beszel-agent", "ports": ["10.88.0.22:45876"] },
-        { "name": "legacy-k8s-worker", "type": "systemd", "unit": "kubelet" }
+        { "name": "beszel-agent", "dir": "/opt/beszel-agent", "ports": ["10.88.0.22:45876"] }
       ],
-      "notes": "Same Hangzhou VPC as aliyun-229. Runs legacy K8s worker alongside Docker Swarm worker. Do not stop kubelet/containerd without user confirmation."
+      "notes": "Same Hangzhou VPC as aliyun-229. Old K8s removed by 2026-12-11; kubelet is inactive. Still a Swarm worker. Swarm label purpose=cn-legacy-worker is stale."
     }
   ],
   "routes": [

@@ -13,7 +13,6 @@ client-info.env
 sub.json
 
 # Real configs with credentials/UUIDs (commit *.example.json only)
-aliyun-cn/singbox/config.json
 aliyun-sg/singbox-vpn/config.json
 local/workbuddy/models.json
 

@@ -58,5 +58,5 @@
 ## 2026-12-11 实测现状
 
 - 7 节点 Swarm 全 Ready，6 条隧道全 UP。
-- 229/236/136 已重启约 25 分钟。`kubelet` 为 inactive。容器只剩 `beszel-agent` 与 `docker-tcp-bridge`。公网监听只剩 22。旧 K8s 业务容器未再跑。
-- 这三台仍是 Swarm Worker，隧道和内网 Docker API 还在，不是空机器。
+- 229/236/136 旧 K8s 已清空。`kubelet` 为 inactive。容器只剩 `beszel-agent` 与 `docker-tcp-bridge`。公网监听只剩 22。
+- 这三台仍是 Swarm Worker，隧道和内网 Docker API 还在，不是空机器。仓库里对应的旧配置目录 `aliyun-cn/` 已于 2026-12-11 删除。

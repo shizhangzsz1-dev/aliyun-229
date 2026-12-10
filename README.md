@@ -34,9 +34,6 @@
 │   ├── sg-egress-proxy/                        # 私网 HTTP CONNECT 出口代理 (10.88.0.2:18088)
 │   ├── beszel-agent/docker-compose.yml         # Worker 监控 Agent 模板
 │   └── mesh/                                   # Worker 侧加密 SSH L3 隧道脚本与 systemd 模板
-├── aliyun-cn/                                  # 杭州旧 K8s 集群内网出口代理配置
-│   ├── k8s/egress-proxy/service.yaml
-│   └── singbox/config.example.json
 └── local/
     ├── ssh/config.example                      # 7 节点 ~/.ssh/config 免密与 ProxyJump 模板
     └── workbuddy/models.example.json           # WorkBuddy 22 模型接入模板 (https://sub.copenroute.cc)

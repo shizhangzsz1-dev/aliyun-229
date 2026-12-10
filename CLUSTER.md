@@ -39,7 +39,7 @@ ssh -o BatchMode=yes aliyun-136    # 杭州136 Worker (121.199.175.136, 经 aliy
 - **AI 网关 / 代理 / 香港新加坡低延迟回源** → `node.labels.purpose == ai-proxy-edge`（`aliyun-sg`）
 - **国内通用轻量任务 / 爬虫 / Webhook** → `node.labels.purpose == cn-general`（`aliyun-sh`）
 - **国内杭州 OSS 内网 / 边缘转发** → `node.labels.purpose == cn-oss-edge`（`aliyun-hz`）
-- **国内中大型任务（临时并存旧 K8s）** → `node.labels.purpose == cn-legacy-worker`（`aliyun-229/236/136`）
+- **国内杭州备用节点（旧 K8s 已清空，只留 Swarm）** → `aliyun-229/236/136`。线上标签还写着 `cn-legacy-worker`，这是过时名字，不代表机器上还有旧业务。
 
 ---
 
@@ -76,8 +76,9 @@ ssh -o BatchMode=yes aliyun-136    # 杭州136 Worker (121.199.175.136, 经 aliy
 3. **RunCC 上游回源必须走新加坡代理**：
    - 上游 `shizhangxylab.com` / `akacode.org`（阿里云香港 `8.217.233.151`）会拦截雅加达 IP 返回 `403`。
    - `runcc-shell` 通过 `HTTPS_PROXY=http://10.88.0.2:18088` + `NO_PROXY=127.0.0.1,localhost` + `node --use-env-proxy` 经新加坡 `sg-egress-proxy` 回源。
-4. **杭州三台旧 K8s 节点（`aliyun-229` / `aliyun-236` / `aliyun-136`）**：
-   - 与现有 K8s（`kubelet` + `containerd 2.2.2`）无损并存；操作 Docker 时**切勿停止 `kubelet` 或 `containerd`**，除非用户明确要求下线 K8s。
+4. **杭州三台（`aliyun-229` / `aliyun-236` / `aliyun-136`）**：
+   - 2026-12-11 实测：旧 K8s 已清空，`kubelet` 为 inactive，容器只剩监控和隧道桥。仓库里对应的 `aliyun-cn/` 旧配置已删除。
+   - 这三台仍是 Swarm Worker，隧道还在。`aliyun-229` 仍是 `236/136` 的 SSH 跳板，不要当空机器拆掉。
 
 ---
 
