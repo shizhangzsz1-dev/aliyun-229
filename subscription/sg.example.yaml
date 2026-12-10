@@ -1,0 +1,23 @@
+proxies:
+- name: 🇸🇬 新加坡-集群
+  type: vless
+  server: 47.236.36.166
+  port: 443
+  uuid: <YOUR_UUID>
+  udp: true
+  flow: xtls-rprx-vision
+  network: tcp
+  tls: true
+  servername: swdist.apple.com
+  client-fingerprint: chrome
+  reality-opts:
+    public-key: <YOUR_REALITY_PUBLIC_KEY>
+    short-id: <YOUR_SHORT_ID>
+proxy-groups:
+- name: 🔰 手动选择
+  type: select
+  proxies:
+  - 🇸🇬 新加坡-集群
+  - DIRECT
+rules:
+- MATCH,🔰 手动选择

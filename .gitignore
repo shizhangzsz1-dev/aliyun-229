@@ -17,6 +17,9 @@ aliyun-cn/singbox/config.json
 aliyun-sg/singbox-vpn/config.json
 local/workbuddy/models.json
 
+# Local client subscription with real VLESS UUID / Reality public key (commit *.example.yaml only)
+subscription/sg.yaml
+
 # OS / editor noise
 .DS_Store
 .idea/
