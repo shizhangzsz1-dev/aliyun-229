@@ -23,6 +23,9 @@ subscription/sg.yaml
 aliyun-sg/external-bridges/mysql.env
 aliyun-sg/external-bridges/oss.env
 
+# Admin runtime env (database password lives only on the server)
+byteplus-id/copenclaw/server.env
+
 # OS / editor noise
 .DS_Store
 .idea/

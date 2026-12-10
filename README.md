@@ -27,6 +27,7 @@
 │   ├── runcc-relay/
 │   │   ├── docker-compose.yml                  # 中继写入服务 (127.0.0.1:8788 -> 新加坡 RDS)
 │   │   └── .dev.vars.example
+│   ├── copenclaw/                              # 旧管理后台（连新加坡已有库，不导入）
 │   └── mesh/mesh-tun.service.example           # Master 侧持久 L3 tun 接口模板
 ├── aliyun-sg/                                  # 新加坡 Worker (47.236.36.166, 2C/3.6G)
 │   ├── sub2api/                                # Sub2API + WorkBuddy JSON 清洗流式代理
@@ -46,3 +47,4 @@
 - **节点监控（Beszel）**：`https://panel.copenroute.cc/monitor/`
 - **AI 网关**：`https://sub.copenroute.cc` / `https://agent.copenroute.cc` / `https://vm.copenroute.cc`
 - **业务反代壳**：`https://runcc.copenroute.cc`
+- **旧管理后台**：`https://admin.copenroute.cc`（域名需指向雅加达 `69.5.0.209`）
