@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-11T02:08:00+08:00",
+  "updated_at": "2026-12-11T03:25:00+08:00",
   "cluster": {
     "name": "copenroute-swarm",
     "primary_domain": "copenroute.cc",
@@ -62,6 +62,9 @@
         { "name": "vm2api", "dir": "/opt/vm2api", "ports": ["127.0.0.1:8787", "127.0.0.1:5432", "127.0.0.1:6379", "127.0.0.1:6380"] },
         { "name": "runcc-shell", "dir": "/opt/runcc-shell", "ports": ["127.0.0.1:8790"] },
         { "name": "runcc-relay-writer", "dir": "/opt/runcc-relay", "ports": ["127.0.0.1:8788"] },
+        { "name": "copenclaw-admin", "dir": "/opt/copenclaw", "ports": ["127.0.0.1:8082"], "note": "legacy admin UI, connects to existing Singapore MySQL, no import" },
+        { "name": "copenclaw-server", "note": "internal only, Java backend jar" },
+        { "name": "copenclaw-redis", "note": "internal only, private password" },
         { "name": "vendor-sync", "dir": "/opt/vendor-sync", "type": "cron", "schedule": "*/15 * * * *" }
       ],
       "notes": "CentOS 7 kernel 3.10 requires security_opt: [seccomp=unconfined] for modern containers. BytePlus firewall blocks UDP 51820; mesh uses SSH L3 tun interfaces."
@@ -213,7 +216,7 @@
       "swarm_labels": {
         "tier": "medium",
         "network": "china",
-        "purpose": "cn-legacy-worker",
+        "purpose": "cn-capacity",
         "region": "cn-hz",
         "role": "worker"
       },
@@ -224,7 +227,7 @@
         { "name": "docker-tcp-bridge", "ports": ["10.88.0.14:2375"] },
         { "name": "beszel-agent", "dir": "/opt/beszel-agent", "ports": ["10.88.0.14:45876"] }
       ],
-      "notes": "Old K8s, singbox and kin-01 were removed by 2026-12-11. kubelet is inactive. Still a Swarm worker and the SSH jump host for aliyun-236 and aliyun-136. Swarm label purpose=cn-legacy-worker is stale."
+      "notes": "Old K8s, singbox and kin-01 were removed by 2026-12-11. kubelet is inactive. Still a Swarm worker and the SSH jump host for aliyun-236 and aliyun-136. Swarm label updated to purpose=cn-capacity on 2026-12-11."
     },
     {
       "id": "aliyun-236",
@@ -251,7 +254,7 @@
       "swarm_labels": {
         "tier": "light",
         "network": "china",
-        "purpose": "cn-legacy-worker",
+        "purpose": "cn-capacity",
         "region": "cn-hz",
         "role": "worker"
       },
@@ -262,7 +265,7 @@
         { "name": "docker-tcp-bridge", "ports": ["10.88.0.18:2375"] },
         { "name": "beszel-agent", "dir": "/opt/beszel-agent", "ports": ["10.88.0.18:45876"] }
       ],
-      "notes": "Same Hangzhou VPC as aliyun-229. Old K8s removed by 2026-12-11; kubelet is inactive. Still a Swarm worker. Swarm label purpose=cn-legacy-worker is stale."
+      "notes": "Same Hangzhou VPC as aliyun-229. Old K8s removed by 2026-12-11; kubelet is inactive. Still a Swarm worker. Swarm label updated to purpose=cn-capacity on 2026-12-11."
     },
     {
       "id": "aliyun-136",
@@ -289,7 +292,7 @@
       "swarm_labels": {
         "tier": "light",
         "network": "china",
-        "purpose": "cn-legacy-worker",
+        "purpose": "cn-capacity",
         "region": "cn-hz",
         "role": "worker"
       },
@@ -300,7 +303,7 @@
         { "name": "docker-tcp-bridge", "ports": ["10.88.0.22:2375"] },
         { "name": "beszel-agent", "dir": "/opt/beszel-agent", "ports": ["10.88.0.22:45876"] }
       ],
-      "notes": "Same Hangzhou VPC as aliyun-229. Old K8s removed by 2026-12-11; kubelet is inactive. Still a Swarm worker. Swarm label purpose=cn-legacy-worker is stale."
+      "notes": "Same Hangzhou VPC as aliyun-229. Old K8s removed by 2026-12-11; kubelet is inactive. Still a Swarm worker. Swarm label updated to purpose=cn-capacity on 2026-12-11."
     }
   ],
   "routes": [

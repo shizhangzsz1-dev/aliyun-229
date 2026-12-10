@@ -30,16 +30,35 @@ ssh -o BatchMode=yes aliyun-136    # 杭州136 Worker (121.199.175.136, 经 aliy
 | `aliyun-sg` | 新加坡-Worker | `47.236.36.166` | — | `tun0` (`10.88.0.2`) | 2C / 3.6G + 4G Swap | CentOS 7 (3.10) / `26.1.4` | Worker `tier=medium, network=overseas, purpose=ai-proxy-edge, region=sg, role=worker` |
 | `aliyun-sh` | 上海-Worker | `47.103.105.126` | — | `tun1` (`10.88.0.6`) | 2C / 1.6G + 4G Swap | Ubuntu 24.04 (6.8) / `29.1.3` | Worker `tier=light, network=china, purpose=cn-general, region=cn-sh, role=worker` |
 | `aliyun-hz` | 杭州-Worker | `47.98.17.245` | — | `tun2` (`10.88.0.10`) | 2C / 1.8G + 2G Swap | Alibaba Cloud Linux 3 / `26.1.3` | Worker `tier=light, network=china, purpose=cn-oss-edge, region=cn-hz, role=worker` |
-| `aliyun-229` | 杭州229-Worker | `121.43.152.229` | `172.28.198.85` | `tun3` (`10.88.0.14`) | 4C / 7.2G / 40G | Ubuntu 26.04 (7.0) / `29.1.3` | Worker `tier=medium, network=china, purpose=cn-legacy-worker, region=cn-hz, role=worker` |
-| `aliyun-236` | 杭州236-Worker | `114.215.203.236` | `172.28.198.84` | `tun4` (`10.88.0.18`) | 2C / 3.5G / 40G | Ubuntu 26.04 (7.0) / `29.1.3` | Worker `tier=light, network=china, purpose=cn-legacy-worker, region=cn-hz, role=worker` |
-| `aliyun-136` | 杭州136-Worker | `121.199.175.136` | `172.28.198.86` | `tun5` (`10.88.0.22`) | 2C / 3.5G / 40G | Ubuntu 26.04 (7.0) / `29.1.3` | Worker `tier=light, network=china, purpose=cn-legacy-worker, region=cn-hz, role=worker` |
+| `aliyun-229` | 杭州229-Worker | `121.43.152.229` | `172.28.198.85` | `tun3` (`10.88.0.14`) | 4C / 7.2G / 40G | Ubuntu 26.04 (7.0) / `29.1.3` | Worker `tier=medium, network=china, purpose=cn-capacity, region=cn-hz, role=worker`（同时是 236/136 的 SSH 跳板） |
+| `aliyun-236` | 杭州236-Worker | `114.215.203.236` | `172.28.198.84` | `tun4` (`10.88.0.18`) | 2C / 3.5G / 40G | Ubuntu 26.04 (7.0) / `29.1.3` | Worker `tier=light, network=china, purpose=cn-capacity, region=cn-hz, role=worker` |
+| `aliyun-136` | 杭州136-Worker | `121.199.175.136` | `172.28.198.86` | `tun5` (`10.88.0.22`) | 2C / 3.5G / 40G | Ubuntu 26.04 (7.0) / `29.1.3` | Worker `tier=light, network=china, purpose=cn-capacity, region=cn-hz, role=worker` |
 
 ### 业务落位建议（Placement Constraints）
 - **重型海外核心 / 网关 / 数据库 / 面板** → `node.labels.tier == heavy`（`byteplus-id`）
 - **AI 网关 / 代理 / 香港新加坡低延迟回源** → `node.labels.purpose == ai-proxy-edge`（`aliyun-sg`）
 - **国内通用轻量任务 / 爬虫 / Webhook** → `node.labels.purpose == cn-general`（`aliyun-sh`）
 - **国内杭州 OSS 内网 / 边缘转发** → `node.labels.purpose == cn-oss-edge`（`aliyun-hz`）
-- **国内杭州备用节点（旧 K8s 已清空，只留 Swarm）** → `aliyun-229/236/136`。线上标签还写着 `cn-legacy-worker`，这是过时名字，不代表机器上还有旧业务。
+- **国内通用容量池（批处理 / 国内计算 / 近场 OSS 读写）** → `node.labels.purpose == cn-capacity`（`aliyun-229/236/136`）。旧 K8s 已清空，2026-12-11 起线上标签由过时的 `cn-legacy-worker` 改为 `cn-capacity`。
+
+### 为什么服务不往国内机搬（实测 2026-12-11）
+
+内网是**星型**：7 台机各自只和雅加达有一条 /30 隧道，国内机之间、国内到新加坡都要绕雅加达，而雅加达↔国内那段 350–1500ms 且抖动大。所有对外域名又都锁在雅加达 Caddy（`A -> 69.5.0.209`）。所以把对外服务搬到国内机，用户访问会绕两跳公网+慢隧道，反而更差。
+
+直连实测延迟（本机 → 目标，毫秒）：
+
+| 位置 | 新加坡 RDS :3306 | 杭州 OSS :443 |
+| :--- | :--- | :--- |
+| 雅加达 `byteplus-id` | 24 | **369** |
+| 新加坡 `aliyun-sg` | **5** | 67 |
+| 杭州 `aliyun-229/236/136` | 76–85 | **4–5** |
+| 上海 `aliyun-sh` | 82 | 18 |
+| 杭州 `aliyun-hz` | 70 | 4 |
+
+结论：
+- **对外入口 / 管理后台留在雅加达**，贴着 Caddy 和域名，不搬。
+- **数据库桥 / OSS 桥留在新加坡**，离 RDS 只有 5ms，是数据出口的最优位。
+- **国内 5 台定位成容量池**，专门承接"要频繁读写杭州 OSS 的批处理/计算"——这类任务放国内比雅加达快约 70 倍。但今天它们没有对外服务，只是备用容量，不硬塞业务上去。
 
 ---
 
