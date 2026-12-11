@@ -1,62 +1,75 @@
 {
-    email admin@copenroute.cc
+	email admin@copenroute.cc
+}
+
+# 公网自动化扫描器常探测的敏感路径，统一回 404，不给试探机会。
+# 正常业务路径（/v1/、/admin-api/、/app-api/、/monitor 等）不受影响。
+(deny-sensitive) {
+	@sensitive path /.env* /.git /.git/* /.svn /.svn/* /.hg /.hg/* /.DS_Store /composer.json /package.json /docker-compose.yml /*.php /xmlrpc.php /wp-*
+	respond @sensitive 404
 }
 
 agent.copenroute.cc {
-    reverse_proxy 127.0.0.1:3065 {
-        flush_interval -1
-    }
+	import deny-sensitive
+	reverse_proxy 127.0.0.1:3065 {
+		flush_interval -1
+	}
 }
 
 vm.copenroute.cc {
-    reverse_proxy 127.0.0.1:8787 {
-        flush_interval -1
-    }
+	import deny-sensitive
+	reverse_proxy 127.0.0.1:8787 {
+		flush_interval -1
+	}
 }
 
 sub.copenroute.cc {
-    reverse_proxy 10.88.0.2:8080 {
-        flush_interval -1
-    }
+	import deny-sensitive
+	reverse_proxy 10.88.0.2:8080 {
+		flush_interval -1
+	}
 }
 
 panel.copenroute.cc {
-    request_body {
-        max_size 50MB
-    }
+	import deny-sensitive
+	request_body {
+		max_size 50MB
+	}
 
-    handle_path /monitor* {
-        reverse_proxy 127.0.0.1:8090 {
-            flush_interval -1
-            transport http {
-                read_timeout 360s
-            }
-        }
-    }
+	handle_path /monitor* {
+		reverse_proxy 127.0.0.1:8090 {
+			flush_interval -1
+			transport http {
+				read_timeout 360s
+			}
+		}
+	}
 
-    handle {
-        reverse_proxy 127.0.0.1:8807 {
-            flush_interval -1
-        }
-    }
+	handle {
+		reverse_proxy 127.0.0.1:8807 {
+			flush_interval -1
+		}
+	}
 }
 
 runcc.copenroute.cc {
-    encode zstd gzip
-    reverse_proxy 127.0.0.1:8790 {
-        flush_interval -1
-    }
+	import deny-sensitive
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:8790 {
+		flush_interval -1
+	}
 }
 
 admin.copenroute.cc {
-    encode zstd gzip
-    request_body {
-        max_size 50MB
-    }
-    reverse_proxy 127.0.0.1:8082 {
-        flush_interval -1
-        transport http {
-            read_timeout 180s
-        }
-    }
+	import deny-sensitive
+	encode zstd gzip
+	request_body {
+		max_size 50MB
+	}
+	reverse_proxy 127.0.0.1:8082 {
+		flush_interval -1
+		transport http {
+			read_timeout 180s
+		}
+	}
 }
