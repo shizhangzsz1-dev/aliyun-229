@@ -1,10 +1,51 @@
 import http from 'node:http';
+import https from 'node:https';
+import { URL } from 'node:url';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 
 import worker, { RelayBuffer } from './src/index.js';
+
+
+// 容器开了全局代理。壳访问自己的页面如果也进代理，就会绕一圈卡住。
+// 这里只对壳自己的域名直连，回源和写记录仍走代理。
+const shellHost = process.env.SHELL_HOST || 'runcc.copenroute.cc';
+const proxiedFetch = globalThis.fetch.bind(globalThis);
+function directFetch(input, init) {
+  const raw = input instanceof Request ? input.url : String(input);
+  const url = new URL(raw);
+  const lib = url.protocol === 'https:' ? https : http;
+  const method = (init && init.method) || (input instanceof Request ? input.method : 'GET');
+  return new Promise((resolve, reject) => {
+    const req = lib.request(url, { method, headers: init?.headers || {} }, (res) => {
+      const chunks = [];
+      res.on('data', (c) => chunks.push(c));
+      res.on('end', () => {
+        const headers = new Headers();
+        for (const [k, v] of Object.entries(res.headers)) {
+          if (v == null) continue;
+          if (Array.isArray(v)) v.forEach((x) => headers.append(k, x));
+          else headers.set(k, String(v));
+        }
+        resolve(new Response(Buffer.concat(chunks), { status: res.statusCode || 502, headers }));
+      });
+    });
+    req.on('error', reject);
+    if (init?.body) req.write(init.body);
+    req.end();
+  });
+}
+globalThis.fetch = (input, init) => {
+  const raw = input instanceof Request ? input.url : String(input);
+  let host = '';
+  try { host = new URL(raw).hostname; } catch { /* 解析不了就走原来的代理 */ }
+  if (host === shellHost || host === 'runcc.copenroute.cc' || host === '127.0.0.1' || host === 'localhost') {
+    return directFetch(input, init);
+  }
+  return proxiedFetch(input, init);
+};
 
 const PORT = Number(process.env.SHELL_PORT || 8790);
 const HOST = process.env.SHELL_BIND || '127.0.0.1';
