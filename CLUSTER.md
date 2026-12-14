@@ -70,7 +70,7 @@ ssh -o BatchMode=yes aliyun-136    # 杭州136 Worker (121.199.175.136, 经 aliy
 | :--- | :--- | :--- | :--- | :--- |
 | `https://agent.copenroute.cc` | `byteplus-id` | `127.0.0.1:3065` | `/opt/agent2api` | Agent2API |
 | `https://vm.copenroute.cc` | `byteplus-id` | `127.0.0.1:8787` | `/opt/vm2api` | VM2API + PG18 + 双 Redis 8 |
-| `https://sub.copenroute.cc` | `aliyun-sg` | `10.88.0.2:8080` | `/opt/sub2api` | Sub2API（经 `sub2api-proxy` 清洗 WorkBuddy 重复 JSON Key） |
+| `https://sub.copenroute.cc` | `byteplus-id` | `127.0.0.1:8080` | `/opt/sub2api` | Sub2API + `sub2api-proxy`（2026-12-15 从 `aliyun-sg` 迁至本机；自带 PG18 + Redis 8，`sub2api` 只绑 `127.0.0.1:18080`） |
 | `https://panel.copenroute.cc` | `byteplus-id` | `127.0.0.1:8807` | `/opt/dpanel` | 中文 DPanel（已接全部 7 台节点） |
 | `https://panel.copenroute.cc/monitor/` | `byteplus-id` | `127.0.0.1:8090` | `/opt/beszel` | Beszel 监控面板（已接全部 7 台节点） |
 | `https://runcc.copenroute.cc` | `byteplus-id` | `127.0.0.1:8790` | `/opt/runcc-shell` | 财神庙反代壳（Node 22 + SQLite，经 `10.88.0.2:18088` 回源上游；配套 `/opt/runcc-relay` `127.0.0.1:8788` 写入新加坡 RDS） |
@@ -95,7 +95,14 @@ ssh -o BatchMode=yes aliyun-136    # 杭州136 Worker (121.199.175.136, 经 aliy
 3. **RunCC 上游回源必须走新加坡代理**：
    - 上游 `shizhangxylab.com` / `akacode.org`（阿里云香港 `8.217.233.151`）会拦截雅加达 IP 返回 `403`。
    - `runcc-shell` 通过 `HTTPS_PROXY=http://10.88.0.2:18088` + `NO_PROXY=127.0.0.1,localhost` + `node --use-env-proxy` 经新加坡 `sg-egress-proxy` 回源。
-4. **杭州三台（`aliyun-229` / `aliyun-236` / `aliyun-136`）**：
+4. **Tailscale 与本机 DNS（2026-12-15 踩坑，`byteplus-id` 已修）**：
+   - Tailscale 会在宿主机加 iptables 规则 `-s 100.64.0.0/10 ! -i tailscale0 -j DROP`。BytePlus 内网 DHCP 下发的 DNS（`100.96.0.2` / `100.96.0.3`）正好落在 `100.64.0.0/10`，回包被整段丢弃；同时装 Tailscale 时若未关 `--accept-dns`，`/etc/resolv.conf` 会被改成 `100.100.100.100`，同样解析不了外部域名。
+   - 后果：主节点上所有外部域名解析失败（`vendor-sync` 推 workers.dev 失败、Caddy 续 Let's Encrypt 超时）。
+   - 修复：`tailscale set --accept-dns=false`；把 `/etc/resolv.conf` 指向 `223.5.5.5` / `119.29.29.29`；在 `/etc/sysconfig/network-scripts/ifcfg-eth0` 写 `PEERDNS=no` + `DNS1` / `DNS2` 持久化（否则 dhclient 重启会改回去）。**其他节点装 Tailscale 时同样要关 `--accept-dns`。**
+5. **Caddyfile 是单文件 bind mount（改配置避坑）**：
+   - 不要用 `sed -i` 改 `/opt/caddy/Caddyfile`：`sed -i` 会替换 inode，容器里挂载的仍是旧 inode 的旧内容，reload 看似成功实际加载旧配置。
+   - 用原地写（如 `cp /tmp/new /opt/caddy/Caddyfile` 前先确认 inode 不变，或 `cat /tmp/new > /opt/caddy/Caddyfile`），或改完 `docker restart caddy` 重新解析挂载。
+6. **杭州三台（`aliyun-229` / `aliyun-236` / `aliyun-136`）**：
    - 2026-12-11 实测：旧 K8s 已清空，`kubelet` 为 inactive，容器只剩监控和隧道桥。仓库里对应的 `aliyun-cn/` 旧配置已删除。
    - 这三台仍是 Swarm Worker，隧道还在。`aliyun-229` 仍是 `236/136` 的 SSH 跳板，不要当空机器拆掉。
 
