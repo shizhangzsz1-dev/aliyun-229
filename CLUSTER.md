@@ -1,4 +1,4 @@
-# 7-Node Cross-Cloud Cluster Operations Manual (`copenroute.cc`)
+# 4-Node Cross-Cloud Cluster Operations Manual (`copenroute.cc`)
 
 本手册面向人类运维与 AI 编程助手（Claude Code / Codex / Antigravity / WorkBuddy 等），提供可直接执行的多机操作、服务定位与排障约定。机器可读的完整节点元数据见 [inventory/nodes.json](./inventory/nodes.json)。
 
@@ -15,9 +15,7 @@ ssh -o BatchMode=yes byteplus-id   # 雅加达 Master (69.5.0.209)
 ssh -o BatchMode=yes aliyun-sg     # 新加坡 Worker (47.236.36.166)
 ssh -o BatchMode=yes aliyun-sh     # 上海 Worker   (47.103.105.126)
 ssh -o BatchMode=yes aliyun-hz     # 杭州 Worker   (47.98.17.245)
-ssh -o BatchMode=yes aliyun-229    # 杭州229 Worker (121.43.152.229, 兼跳板机)
-ssh -o BatchMode=yes aliyun-236    # 杭州236 Worker (114.215.203.236, 经 aliyun-229 ProxyJump 到 172.28.198.84)
-ssh -o BatchMode=yes aliyun-136    # 杭州136 Worker (121.199.175.136, 经 aliyun-229 ProxyJump 到 172.28.198.86)
+# aliyun-229 / aliyun-236 / aliyun-136 已于 2026-12-18 退役，不要再连。
 ```
 
 ---
@@ -26,20 +24,17 @@ ssh -o BatchMode=yes aliyun-136    # 杭州136 Worker (121.199.175.136, 经 aliy
 
 | SSH 别名 | 显示名 | 公网 IP | VPC 内网 IP | 隧道网卡 / IP | 规格 | OS / Docker | Swarm 角色与标签 |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `byteplus-id` | 雅加达-Master | `69.5.0.209` | — | `tun0..tun5` (`10.88.0.1`) | 8C / 15G / 40G | CentOS 7 (3.10) / `26.1.4` | **Leader** `tier=heavy, network=overseas, purpose=core-gateway, region=id, role=master` |
+| `byteplus-id` | 雅加达-Master | `69.5.0.209` | — | `tun0..tun2` (`10.88.0.1`) | 8C / 15G / 40G | CentOS 7 (3.10) / `26.1.4` | **Leader** `tier=heavy, network=overseas, purpose=core-gateway, region=id, role=master` |
 | `aliyun-sg` | 新加坡-Worker | `47.236.36.166` | — | `tun0` (`10.88.0.2`) | 2C / 3.6G + 4G Swap | CentOS 7 (3.10) / `26.1.4` | Worker `tier=medium, network=overseas, purpose=ai-proxy-edge, region=sg, role=worker` |
 | `aliyun-sh` | 上海-Worker | `47.103.105.126` | — | `tun1` (`10.88.0.6`) | 2C / 1.6G + 4G Swap | Ubuntu 24.04 (6.8) / `29.1.3` | Worker `tier=light, network=china, purpose=cn-general, region=cn-sh, role=worker` |
 | `aliyun-hz` | 杭州-Worker | `47.98.17.245` | — | `tun2` (`10.88.0.10`) | 2C / 1.8G + 2G Swap | Alibaba Cloud Linux 3 / `26.1.3` | Worker `tier=light, network=china, purpose=cn-oss-edge, region=cn-hz, role=worker` |
-| `aliyun-229` | 杭州229-Worker | `121.43.152.229` | `172.28.198.85` | `tun3` (`10.88.0.14`) | 4C / 7.2G / 40G | Ubuntu 26.04 (7.0) / `29.1.3` | Worker `tier=medium, network=china, purpose=cn-capacity, region=cn-hz, role=worker`（同时是 236/136 的 SSH 跳板） |
-| `aliyun-236` | 杭州236-Worker | `114.215.203.236` | `172.28.198.84` | `tun4` (`10.88.0.18`) | 2C / 3.5G / 40G | Ubuntu 26.04 (7.0) / `29.1.3` | Worker `tier=light, network=china, purpose=cn-capacity, region=cn-hz, role=worker` |
-| `aliyun-136` | 杭州136-Worker | `121.199.175.136` | `172.28.198.86` | `tun5` (`10.88.0.22`) | 2C / 3.5G / 40G | Ubuntu 26.04 (7.0) / `29.1.3` | Worker `tier=light, network=china, purpose=cn-capacity, region=cn-hz, role=worker` |
 
 ### 业务落位建议（Placement Constraints）
 - **重型海外核心 / 网关 / 数据库 / 面板** → `node.labels.tier == heavy`（`byteplus-id`）
 - **AI 网关 / 代理 / 香港新加坡低延迟回源** → `node.labels.purpose == ai-proxy-edge`（`aliyun-sg`）
 - **国内通用轻量任务 / 爬虫 / Webhook** → `node.labels.purpose == cn-general`（`aliyun-sh`）
 - **国内杭州 OSS 内网 / 边缘转发** → `node.labels.purpose == cn-oss-edge`（`aliyun-hz`）
-- **国内通用容量池（批处理 / 国内计算 / 近场 OSS 读写）** → `node.labels.purpose == cn-capacity`（`aliyun-229/236/136`）。旧 K8s 已清空，2026-12-11 起线上标签由过时的 `cn-legacy-worker` 改为 `cn-capacity`。
+- **国内容量池已退订。** `aliyun-229` / `aliyun-236` / `aliyun-136` 于 2026-12-18 退出集群，不再续费。不要再往这三台调度。
 
 ### 为什么服务不往国内机搬（实测 2026-12-11）
 
@@ -58,7 +53,7 @@ ssh -o BatchMode=yes aliyun-136    # 杭州136 Worker (121.199.175.136, 经 aliy
 结论：
 - **对外入口 / 管理后台留在雅加达**，贴着 Caddy 和域名，不搬。
 - **数据库桥 / OSS 桥留在新加坡**，离 RDS 只有 5ms，是数据出口的最优位。
-- **国内 5 台定位成容量池**，专门承接"要频繁读写杭州 OSS 的批处理/计算"——这类任务放国内比雅加达快约 70 倍。但今天它们没有对外服务，只是备用容量，不硬塞业务上去。
+- **国内只剩上海和杭州各 1 台**，定位仍是容量池，专门承接"要频繁读写杭州 OSS 的批处理/计算"。今天它们没有对外服务。杭州 229/236/136 已于 2026-12-18 退役。
 
 ---
 
@@ -90,7 +85,7 @@ ssh -o BatchMode=yes aliyun-136    # 杭州136 Worker (121.199.175.136, 经 aliy
      ```
 2. **跨云加密内网 Mesh（`10.88.0.0/24`）**：
    - BytePlus 放行 TCP 22/80/443 但封禁 UDP 51820，因此所有 Worker 通过 SSH `-w X:X` 建立加密 L3 `tun` 隧道连回 `69.5.0.209`。
-   - 雅加达端持久化服务为 `/etc/systemd/system/mesh-tun{0..5}.service`；各 Worker 端为 `/etc/systemd/system/mesh-tunnel.service` + `/usr/local/bin/mesh-tunnel.sh`。
+   - 雅加达端持久化服务为 `/etc/systemd/system/mesh-tun{0..2}.service`（`tun3`/`tun4`/`tun5` 已于 2026-12-18 停用）；各 Worker 端为 `/etc/systemd/system/mesh-tunnel.service` + `/usr/local/bin/mesh-tunnel.sh`。
    - 所有节点的 `docker-tcp-bridge`（`:2375`）、`beszel-agent`（`:45876`）、`sg-egress-proxy`（`:18088`）均**严格绑定私网 `10.88.0.x` 地址**，严禁绑定 `0.0.0.0`。
 3. **RunCC 上游回源必须走新加坡代理**：
    - 上游 `shizhangxylab.com` / `akacode.org`（阿里云香港 `8.217.233.151`）会拦截雅加达 IP 返回 `403`。
@@ -102,9 +97,9 @@ ssh -o BatchMode=yes aliyun-136    # 杭州136 Worker (121.199.175.136, 经 aliy
 5. **Caddyfile 是单文件 bind mount（改配置避坑）**：
    - 不要用 `sed -i` 改 `/opt/caddy/Caddyfile`：`sed -i` 会替换 inode，容器里挂载的仍是旧 inode 的旧内容，reload 看似成功实际加载旧配置。
    - 用原地写（如 `cp /tmp/new /opt/caddy/Caddyfile` 前先确认 inode 不变，或 `cat /tmp/new > /opt/caddy/Caddyfile`），或改完 `docker restart caddy` 重新解析挂载。
-6. **杭州三台（`aliyun-229` / `aliyun-236` / `aliyun-136`）**：
-   - 2026-12-11 实测：旧 K8s 已清空，`kubelet` 为 inactive，容器只剩监控和隧道桥。仓库里对应的 `aliyun-cn/` 旧配置已删除。
-   - 这三台仍是 Swarm Worker，隧道还在。`aliyun-229` 仍是 `236/136` 的 SSH 跳板，不要当空机器拆掉。
+6. **杭州三台已退役（2026-12-18）**：
+   - `aliyun-229`（`121.43.152.229`）、`aliyun-236`（`114.215.203.236`）、`aliyun-136`（`121.199.175.136`）不再续费。已退出 Swarm，雅加达 `mesh-tun3/4/5` 已停止，出口名单已去掉这三台地址。
+   - 对外域名不依赖它们。不要再 SSH、不要再当跳板。退订后把雅加达安全组里这三条 22 端口来源删掉。
 
 ---
 
@@ -120,9 +115,6 @@ ssh byteplus-id 'docker node ls && for id in $(docker node ls -q); do docker nod
 ssh byteplus-id 'docker -H tcp://10.88.0.2:2375 ps'   # 新加坡
 ssh byteplus-id 'docker -H tcp://10.88.0.6:2375 ps'   # 上海
 ssh byteplus-id 'docker -H tcp://10.88.0.10:2375 ps'  # 杭州
-ssh byteplus-id 'docker -H tcp://10.88.0.14:2375 ps'  # 杭州229
-ssh byteplus-id 'docker -H tcp://10.88.0.18:2375 ps'  # 杭州236
-ssh byteplus-id 'docker -H tcp://10.88.0.22:2375 ps'  # 杭州136
 ```
 
 ### 热重载 Caddy（修改 `/opt/caddy/Caddyfile` 后）

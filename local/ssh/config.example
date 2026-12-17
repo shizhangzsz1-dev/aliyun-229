@@ -28,25 +28,4 @@ Host aliyun-hz
     IdentitiesOnly yes
     ServerAliveInterval 30
 
-Host aliyun-229
-    HostName 121.43.152.229
-    User root
-    IdentityFile ~/.ssh/id_ed25519_herdr
-    IdentitiesOnly yes
-    ServerAliveInterval 30
-
-Host aliyun-236
-    HostName 172.28.198.84
-    User root
-    ProxyJump aliyun-229
-    IdentityFile ~/.ssh/id_ed25519_herdr
-    IdentitiesOnly yes
-    ServerAliveInterval 30
-
-Host aliyun-136
-    HostName 172.28.198.86
-    User root
-    ProxyJump aliyun-229
-    IdentityFile ~/.ssh/id_ed25519_herdr
-    IdentitiesOnly yes
-    ServerAliveInterval 30
+# aliyun-229 / aliyun-236 / aliyun-136 retired 2026-12-18. Do not reconnect.

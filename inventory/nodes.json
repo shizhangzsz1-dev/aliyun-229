@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-15T03:58:00+08:00",
+  "updated_at": "2026-12-18T01:15:00+08:00",
   "cluster": {
     "name": "copenroute-swarm",
     "primary_domain": "copenroute.cc",
@@ -24,15 +24,12 @@
       "hostname": "iv-yf1c73sz5svv7tadv84k",
       "public_ip": "69.5.0.209",
       "vpc_ip": null,
-      "mesh_tun_dev": "tun0..tun5",
+      "mesh_tun_dev": "tun0..tun2",
       "mesh_ip": "10.88.0.1",
       "master_tun_endpoints": {
         "tun0": "10.88.0.1/30",
         "tun1": "10.88.0.5/30",
-        "tun2": "10.88.0.9/30",
-        "tun3": "10.88.0.13/30",
-        "tun4": "10.88.0.17/30",
-        "tun5": "10.88.0.21/30"
+        "tun2": "10.88.0.9/30"
       },
       "provider": "BytePlus",
       "region": "id",
@@ -189,10 +186,12 @@
         { "name": "docker-tcp-bridge", "ports": ["10.88.0.10:2375"] },
         { "name": "beszel-agent", "dir": "/opt/beszel-agent", "ports": ["10.88.0.10:45876"] }
       ],
-      "notes": "Cleanly reset domestic Hangzhou worker (ideal for cn-hangzhou OSS intranet edge workloads)."
+      "notes": "Cleanly reset domestic Hangzhou worker (ideal for cn-hangzhou OSS intranet edge workloads). As of 2026-12-18 it is the only domestic egress exit left in /opt/egress-router (10.88.0.10:18088); upstream currently returns 403."
     },
     {
       "id": "aliyun-229",
+      "status": "retired",
+      "retired_at": "2026-12-18",
       "display_name": "杭州229-Worker",
       "ssh_alias": "aliyun-229",
       "proxy_jump": null,
@@ -212,14 +211,8 @@
       "disk_gb": 40,
       "docker_version": "29.1.3",
       "seccomp_unconfined_required": false,
-      "swarm_role": "worker",
-      "swarm_labels": {
-        "tier": "medium",
-        "network": "china",
-        "purpose": "cn-capacity",
-        "region": "cn-hz",
-        "role": "worker"
-      },
+      "swarm_role": "removed",
+      "swarm_labels": {},
       "dpanel_node_key": "aliyun229-worker",
       "docker_api": "tcp://10.88.0.14:2375",
       "beszel_agent": "10.88.0.14:45876",
@@ -227,10 +220,12 @@
         { "name": "docker-tcp-bridge", "ports": ["10.88.0.14:2375"] },
         { "name": "beszel-agent", "dir": "/opt/beszel-agent", "ports": ["10.88.0.14:45876"] }
       ],
-      "notes": "Old K8s, singbox and kin-01 were removed by 2026-12-11. kubelet is inactive. Still a Swarm worker and the SSH jump host for aliyun-236 and aliyun-136. Swarm label updated to purpose=cn-capacity on 2026-12-11."
+      "notes": "Retired 2026-12-18, not renewing. Left the swarm, mesh-tun3 stopped on Jakarta, tunnel client disabled. No public site depended on it. Do not SSH or schedule work here."
     },
     {
       "id": "aliyun-236",
+      "status": "retired",
+      "retired_at": "2026-12-18",
       "display_name": "杭州236-Worker",
       "ssh_alias": "aliyun-236",
       "proxy_jump": "aliyun-229",
@@ -250,14 +245,8 @@
       "disk_gb": 40,
       "docker_version": "29.1.3",
       "seccomp_unconfined_required": false,
-      "swarm_role": "worker",
-      "swarm_labels": {
-        "tier": "light",
-        "network": "china",
-        "purpose": "cn-capacity",
-        "region": "cn-hz",
-        "role": "worker"
-      },
+      "swarm_role": "removed",
+      "swarm_labels": {},
       "dpanel_node_key": "aliyun236-worker",
       "docker_api": "tcp://10.88.0.18:2375",
       "beszel_agent": "10.88.0.18:45876",
@@ -265,10 +254,12 @@
         { "name": "docker-tcp-bridge", "ports": ["10.88.0.18:2375"] },
         { "name": "beszel-agent", "dir": "/opt/beszel-agent", "ports": ["10.88.0.18:45876"] }
       ],
-      "notes": "Same Hangzhou VPC as aliyun-229. Old K8s removed by 2026-12-11; kubelet is inactive. Still a Swarm worker. Swarm label updated to purpose=cn-capacity on 2026-12-11."
+      "notes": "Retired 2026-12-18, not renewing. Left the swarm, cn-egress-proxy stopped, mesh-tun4 stopped on Jakarta. Do not SSH or schedule work here."
     },
     {
       "id": "aliyun-136",
+      "status": "retired",
+      "retired_at": "2026-12-18",
       "display_name": "杭州136-Worker",
       "ssh_alias": "aliyun-136",
       "proxy_jump": "aliyun-229",
@@ -288,14 +279,8 @@
       "disk_gb": 40,
       "docker_version": "29.1.3",
       "seccomp_unconfined_required": false,
-      "swarm_role": "worker",
-      "swarm_labels": {
-        "tier": "light",
-        "network": "china",
-        "purpose": "cn-capacity",
-        "region": "cn-hz",
-        "role": "worker"
-      },
+      "swarm_role": "removed",
+      "swarm_labels": {},
       "dpanel_node_key": "aliyun136-worker",
       "docker_api": "tcp://10.88.0.22:2375",
       "beszel_agent": "10.88.0.22:45876",
@@ -303,7 +288,7 @@
         { "name": "docker-tcp-bridge", "ports": ["10.88.0.22:2375"] },
         { "name": "beszel-agent", "dir": "/opt/beszel-agent", "ports": ["10.88.0.22:45876"] }
       ],
-      "notes": "Same Hangzhou VPC as aliyun-229. Old K8s removed by 2026-12-11; kubelet is inactive. Still a Swarm worker. Swarm label updated to purpose=cn-capacity on 2026-12-11."
+      "notes": "Retired 2026-12-18, not renewing. Left the swarm, cn-egress-proxy stopped, mesh-tun5 stopped on Jakarta. Do not SSH or schedule work here."
     }
   ],
   "routes": [

@@ -1,17 +1,17 @@
-# copenroute.cc 7-Node Cross-Cloud Cluster & AI Gateway Configs
+# copenroute.cc 4-Node Cross-Cloud Cluster & AI Gateway Configs
 
-脱敏后的 7 节点跨云集群（雅加达 Master + 新加坡 / 上海 / 杭州 6 台 Worker）完整拓扑清单、运维操作手册、核心服务部署配置与本地客户端模板。
+脱敏后的 4 节点跨云集群（雅加达 Master + 新加坡 / 上海 / 杭州各 1 台 Worker）完整拓扑清单、运维操作手册、核心服务部署配置与本地客户端模板。杭州 229 / 236 / 136 已于 2026-12-18 退役。
 
-> **AI 助手 / 自动化工具入口**：请直接读取 [inventory/nodes.json](./inventory/nodes.json)（结构化 7 节点元数据与路由表）和 [CLUSTER.md](./CLUSTER.md)（SSH 接入、运维命令、踩坑说明与扩缩容流程）。所有真实密码、API Key、HMAC 密钥、VPN 私钥与 Token 均已脱敏移除。
+> **AI 助手 / 自动化工具入口**：请直接读取 [inventory/nodes.json](./inventory/nodes.json)（结构化节点元数据与路由表）和 [CLUSTER.md](./CLUSTER.md)（SSH 接入、运维命令、踩坑说明与扩缩容流程）。所有真实密码、API Key、HMAC 密钥、VPN 私钥与 Token 均已脱敏移除。`status=retired` 的节点已下线，不要再连接。
 
 ## 目录结构
 
 ```text
 .
 ├── README.md
-├── CLUSTER.md                                  # 7 节点运维手册与 AI 操作指南
+├── CLUSTER.md                                  # 4 节点运维手册与 AI 操作指南
 ├── inventory/
-│   └── nodes.json                              # 机器可读的 7 节点清单、隧道拓扑、域名与服务映射
+│   └── nodes.json                              # 机器可读的节点清单、隧道拓扑、域名与服务映射
 ├── byteplus-id/                                # 雅加达 Master (69.5.0.209, 8C/15G, Swarm Leader)
 │   ├── caddy/
 │   │   ├── Caddyfile                           # 全站 HTTPS 反代路由表 (copenroute.cc)
@@ -37,7 +37,7 @@
 │   ├── beszel-agent/docker-compose.yml         # Worker 监控 Agent 模板
 │   └── mesh/                                   # Worker 侧加密 SSH L3 隧道脚本与 systemd 模板
 └── local/
-    ├── ssh/config.example                      # 7 节点 ~/.ssh/config 免密与 ProxyJump 模板
+    ├── ssh/config.example                      # 在线节点 ~/.ssh/config 免密模板（229/236/136 已退役）
     └── workbuddy/models.example.json           # WorkBuddy 22 模型接入模板 (https://sub.copenroute.cc)
 ```
 
