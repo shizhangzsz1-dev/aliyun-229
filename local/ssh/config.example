@@ -14,16 +14,19 @@ Host aliyun-sg
     IdentitiesOnly yes
     ServerAliveInterval 30
 
+# 上海、杭州日常走雅加达隧道，不依赖公网 22。公网断了也能登。
 Host aliyun-sh
-    HostName 47.103.105.126
+    HostName 10.88.0.6
     User root
+    ProxyJump byteplus-id
     IdentityFile ~/.ssh/id_ed25519_herdr
     IdentitiesOnly yes
     ServerAliveInterval 30
 
 Host aliyun-hz
-    HostName 47.98.17.245
+    HostName 10.88.0.10
     User root
+    ProxyJump byteplus-id
     IdentityFile ~/.ssh/id_ed25519_herdr
     IdentitiesOnly yes
     ServerAliveInterval 30
