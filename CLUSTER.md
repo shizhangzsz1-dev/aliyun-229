@@ -25,7 +25,7 @@ ssh -o BatchMode=yes aliyun-hz     # 杭州 Worker   (47.98.17.245)
 | SSH 别名 | 显示名 | 公网 IP | VPC 内网 IP | 隧道网卡 / IP | 规格 | OS / Docker | Swarm 角色与标签 |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | `byteplus-id` | 雅加达-Master | `69.5.0.209` | — | `tun0..tun2` (`10.88.0.1`) | 8C / 15G / 40G | CentOS 7 (3.10) / `26.1.4` | **Leader** `tier=heavy, network=overseas, purpose=core-gateway, region=id, role=master` |
-| `aliyun-sg` | 新加坡-Worker | `47.236.36.166` | — | `tun0` (`10.88.0.2`) | 2C / 3.6G + 4G Swap | CentOS 7 (3.10) / `26.1.4` | Worker `tier=medium, network=overseas, purpose=ai-proxy-edge, region=sg, role=worker` |
+| `aliyun-sg` | 新加坡-Worker | `47.236.36.166` | — | `tun0` (`10.88.0.2`) | 2C / 3.6G | Ubuntu 24.04 (6.8) / `29.10.2` | Worker `tier=medium, network=overseas, purpose=ai-proxy-edge, region=sg, role=worker`（2026-12-19 重装，不再需要 `seccomp=unconfined`） |
 | `aliyun-sh` | 上海-Worker | `47.103.105.126` | — | `tun1` (`10.88.0.6`) | 2C / 1.6G + 4G Swap | Ubuntu 24.04 (6.8) / `29.1.3` | Worker `tier=light, network=china, purpose=cn-general, region=cn-sh, role=worker` |
 | `aliyun-hz` | 杭州-Worker | `47.98.17.245` | — | `tun2` (`10.88.0.10`) | 2C / 1.8G + 2G Swap | Alibaba Cloud Linux 3 / `26.1.3` | Worker `tier=light, network=china, purpose=cn-oss-edge, region=cn-hz, role=worker` |
 
@@ -77,7 +77,8 @@ ssh -o BatchMode=yes aliyun-hz     # 杭州 Worker   (47.98.17.245)
 
 ## 4. 关键环境注意事项（踩坑必读）
 
-1. **CentOS 7 内核 3.10（`byteplus-id` 与 `aliyun-sg`）**：
+1. **CentOS 7 内核 3.10（只剩 `byteplus-id`）**：
+   - `aliyun-sg` 已于 2026-12-19 重装为 Ubuntu 24.04 / 内核 6.8，不再需要这条例外。
    - 运行新版 Alpine/Debian 容器（`postgres:18-alpine`、`redis:8-alpine`、`node:22-alpine`、`caddy:2-alpine`、`dpanel`、`beszel`、`vm2api`、`agent2api`）必须添加：
      ```yaml
      security_opt:

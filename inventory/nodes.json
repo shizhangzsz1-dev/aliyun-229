@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-19T01:40:00+08:00",
+  "updated_at": "2026-12-19T02:10:00+08:00",
   "cluster": {
     "name": "copenroute-swarm",
     "primary_domain": "copenroute.cc",
@@ -82,14 +82,13 @@
       "master_tun_ip": "10.88.0.1",
       "provider": "Aliyun",
       "region": "sg",
-      "os": "CentOS Linux 7",
-      "kernel": "3.10",
+      "os": "Ubuntu 24.04.5 LTS",
+      "kernel": "6.8.0-151-generic",
       "cpu": 2,
       "ram_gb": 3.6,
-      "swap_gb": 4,
       "disk_gb": 40,
-      "docker_version": "26.1.4",
-      "seccomp_unconfined_required": true,
+      "docker_version": "29.10.2",
+      "seccomp_unconfined_required": false,
       "swarm_role": "worker",
       "swarm_labels": {
         "tier": "medium",
@@ -105,10 +104,10 @@
         { "name": "singbox-vpn", "dir": "/opt/singbox", "ports": ["443"] },
         { "name": "sg-egress-proxy", "dir": "/opt/sg-egress-proxy", "ports": ["10.88.0.2:18088"] },
         { "name": "external-mysql-bridge", "dir": "/opt/external-bridges", "ports": ["10.88.0.2:3306"], "note": "forwards to Singapore RDS, stores nothing" },
-        { "name": "docker-tcp-bridge", "ports": ["10.88.0.2:2375"] },
+        { "name": "external-oss-bridge", "dir": "/opt/external-bridges", "ports": ["10.88.0.2:9000"], "note": "forwards to Hangzhou OSS, stores nothing" },
         { "name": "beszel-agent", "dir": "/opt/beszel-agent", "ports": ["10.88.0.2:45876"] }
       ],
-      "notes": "CentOS 7 kernel 3.10 requires seccomp=unconfined. sg-egress-proxy on 10.88.0.2:18088 provides private HTTPS egress for Jakarta runcc-shell to reach shizhangxylab.com/akacode.org. sub2api migrated to byteplus-id on 2026-12-15; old containers stopped and volumes kept for rollback."
+      "notes": "Reimaged to Ubuntu 24.04 on 2026-12-19; public IP unchanged. seccomp=unconfined no longer required. docker-tcp-bridge was not restored. sub2api rollback volumes on the old disk were wiped; live data is on byteplus-id."
     },
     {
       "id": "aliyun-sh",
