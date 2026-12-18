@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-19T02:10:00+08:00",
+  "updated_at": "2026-12-19T03:35:00+08:00",
   "cluster": {
     "name": "copenroute-swarm",
     "primary_domain": "copenroute.cc",
@@ -61,9 +61,6 @@
         { "name": "sub2api-proxy", "dir": "/opt/sub2api/proxy", "ports": ["127.0.0.1:8080"], "note": "magic proxy front for sub2api; bound to loopback only" },
         { "name": "runcc-shell", "dir": "/opt/runcc-shell", "ports": ["127.0.0.1:8790"] },
         { "name": "runcc-relay-writer", "dir": "/opt/runcc-relay", "ports": ["127.0.0.1:8788"] },
-        { "name": "copenclaw-admin", "dir": "/opt/copenclaw", "ports": ["127.0.0.1:8082"], "note": "legacy admin UI, connects to existing Singapore MySQL, no import" },
-        { "name": "copenclaw-server", "note": "internal only, Java backend jar" },
-        { "name": "copenclaw-redis", "note": "internal only, private password" },
         { "name": "vendor-sync", "dir": "/opt/vendor-sync", "type": "docker", "container": "vendor-sync", "schedule": "每 15 分钟整点（:00/:15/:30/:45）", "note": "python:3.12-alpine 容器，entrypoint 循环执行；2026-12-19 从 crontab 迁入，日志 docker logs vendor-sync" }
       ],
       "notes": "CentOS 7 kernel 3.10 requires security_opt: [seccomp=unconfined] for modern containers. BytePlus firewall blocks UDP 51820; mesh uses SSH L3 tun interfaces. Tailscale runs on this node as an SSH-only overlay (100.123.128.96): --accept-dns=false and public DNS 223.5.5.5/119.29.29.29 in resolv.conf, because Tailscale's 100.64.0.0/10 drop rule breaks BytePlus internal DNS 100.96.0.2/.3."
