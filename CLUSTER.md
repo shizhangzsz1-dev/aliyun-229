@@ -71,7 +71,7 @@ ssh -o BatchMode=yes aliyun-hz     # 杭州 Worker   (47.98.17.245)
 | `https://runcc.copenroute.cc` | `byteplus-id` | `127.0.0.1:8790` | `/opt/runcc-shell` | 财神庙反代壳（Node 22 + SQLite，经 `10.88.0.2:18088` 回源上游；配套 `/opt/runcc-relay` `127.0.0.1:8788` 写入新加坡 RDS） |
 
 后台定时任务：
-- `byteplus-id`: `*/15 * * * * /opt/vendor-sync/run.sh >> /var/log/vendor-sync.log 2>&1`（环境文件 `/etc/vendor-sync.env`）。
+- `byteplus-id`: 容器 `vendor-sync`（`docker compose` 在 `/opt/vendor-sync`，镜像 `python:3.12-alpine`），`entrypoint.sh` 每 15 分钟整点（:00/:15/:30/:45）跑一轮「录入台 → 供货追踪」同步；环境文件 `/etc/vendor-sync.env`，日志 `docker logs vendor-sync`。2026-12-19 从 crontab 迁为容器（旧 crontab 已移除，备份 `/root/crontab.bak.20261219`）。
 
 ---
 

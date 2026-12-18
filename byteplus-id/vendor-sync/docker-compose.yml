@@ -1,0 +1,23 @@
+services:
+  vendor-sync:
+    image: python:3.12-alpine
+    container_name: vendor-sync
+    restart: unless-stopped
+    # CentOS 7 (kernel 3.10) 跑新版 Alpine 镜像必须放开 seccomp
+    security_opt:
+      - seccomp=unconfined
+    network_mode: host
+    env_file:
+      - /etc/vendor-sync.env
+    environment:
+      - TZ=Asia/Shanghai
+      - PYTHONUNBUFFERED=1
+    volumes:
+      # 脚本随宿主机 /opt/vendor-sync 挂载（与 vendor-tracker 仓库 sync/ 保持同一份）
+      - .:/app:ro
+    entrypoint: ["/bin/sh", "/app/entrypoint.sh"]
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
