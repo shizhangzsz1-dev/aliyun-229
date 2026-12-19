@@ -1,0 +1,29 @@
+# vendor-tracker SQL 网关（2026-12-20 部署）
+# Cloudflare Worker -> HTTPS(sub.copenroute.cc/vt-gw*) -> Caddy -> 本机 127.0.0.1:8791/8792 -> 阿里云新加坡 RDS MySQL
+# 源代码在 vendor-tracker 仓库 gateway/（同步到 /opt/vendor-tracker/gateway），
+# 密钥与数据库口令只在服务器 /opt/vendor-tracker/gateway.env 与 gateway-dev.env（600），不进仓库。
+services:
+  gateway:
+    image: node:22-alpine
+    container_name: vendor-tracker-gateway
+    restart: unless-stopped
+    network_mode: host
+    working_dir: /app
+    env_file: /opt/vendor-tracker/gateway.env      # VT_GATEWAY_PORT=8791 MYSQL_DATABASE=vendor_tracker
+    command: ["node", "server.js"]
+    volumes:
+      - ./gateway:/app:ro
+    tmpfs:
+      - /tmp
+  gateway-dev:
+    image: node:22-alpine
+    container_name: vendor-tracker-gateway-dev
+    restart: unless-stopped
+    network_mode: host
+    working_dir: /app
+    env_file: /opt/vendor-tracker/gateway-dev.env  # VT_GATEWAY_PORT=8792 MYSQL_DATABASE=vendor_tracker_dev
+    command: ["node", "server.js"]
+    volumes:
+      - ./gateway:/app:ro
+    tmpfs:
+      - /tmp
