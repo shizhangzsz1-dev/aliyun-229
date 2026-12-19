@@ -41,7 +41,7 @@
     └── workbuddy/models.example.json           # WorkBuddy 22 模型接入模板 (https://sub.copenroute.cc)
 ```
 
-> **数据库规则（2026-12-20）**：所有 MySQL / PostgreSQL 业务库统一放阿里云新加坡 RDS 托管实例，**禁止在容器内自建 MySQL / PostgreSQL**。托管实例地址与账号见 [CLUSTER.md](./CLUSTER.md)「托管数据库」一节。
+> **数据库规则（2026-12-20）**：所有 MySQL / PostgreSQL 业务库统一放阿里云新加坡 RDS 托管实例，**禁止在容器内自建 MySQL / PostgreSQL**。托管实例地址与账号见 [CLUSTER.md](./CLUSTER.md)「托管数据库」一节。`vm2api`、`sub2api` 已完成迁移，模板中的本地 `postgres` 服务已移除（旧数据卷保留在雅加达）。
 
 ## 快速入口
 

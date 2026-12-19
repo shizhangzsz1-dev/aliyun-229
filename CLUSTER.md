@@ -79,6 +79,7 @@ ssh -o BatchMode=yes aliyun-hz     # 杭州 Worker   (47.98.17.245)
 - MySQL（RDS MySQL，新加坡）：`rm-t4njmkqywjl160zbdbo.mysql.singapore.rds.aliyuncs.com:3306`，业务库 `runcc_invite`；国内机经隧道对接口 `10.88.0.2:3306` 访问。
 - 应用从 `byteplus-id` 直连云库（约 20ms，不加密连接）。`vm2api` 在 `/opt/vm2api/.env` 的 `DATABASE_URL` 配完整连接串；`sub2api` 在 `.env` 的 `SUB2API_DATABASE_*` 配连接参数，由 `docker-compose.override.yml` 覆盖默认数据库地址。
 - 真实密码只在服务器 `/opt/*/.env`，不进仓库。
+- 2026-12-20 迁移完成后，`vm2api-postgres`、`sub2api-postgres` 两个本地容器已删除，两套 compose 及仓库模板均已去掉 `postgres` 服务、`depends_on` 依赖和 `postgres_data` 卷声明，`docker compose up` 不会再拉起；旧数据卷 `vm2api_postgres_data`、`sub2api_postgres_data` 仍保留在雅加达（迁移前转储在服务器 `/root/rds-cutover/`）。自建 MySQL `fire-db-1`、`ruoyi393-db` 仍在服务现网，尚未迁移。
 
 ---
 
