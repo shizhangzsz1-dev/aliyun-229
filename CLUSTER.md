@@ -64,14 +64,19 @@ ssh -o BatchMode=yes aliyun-hz     # 杭州 Worker   (47.98.17.245)
 | 域名 | 宿主机 | 内部反代目标 | 目录 | 说明 |
 | :--- | :--- | :--- | :--- | :--- |
 | `https://agent.copenroute.cc` | `byteplus-id` | `127.0.0.1:3065` | `/opt/agent2api` | Agent2API |
-| `https://vm.copenroute.cc` | `byteplus-id` | `127.0.0.1:8787` | `/opt/vm2api` | VM2API + PG18 + 双 Redis 8 |
-| `https://sub.copenroute.cc` | `byteplus-id` | `127.0.0.1:8080` | `/opt/sub2api` | Sub2API + `sub2api-proxy`（2026-12-15 从 `aliyun-sg` 迁至本机；自带 PG18 + Redis 8，`sub2api` 只绑 `127.0.0.1:18080`） |
+| `https://vm.copenroute.cc` | `byteplus-id` | `127.0.0.1:8787` | `/opt/vm2api` | VM2API + 双 Redis 8；业务库 2026-12-20 迁至新加坡 RDS PostgreSQL 18，本地 PG18 容器保留作回退 |
+| `https://sub.copenroute.cc` | `byteplus-id` | `127.0.0.1:8080` | `/opt/sub2api` | Sub2API + `sub2api-proxy`（2026-12-15 从 `aliyun-sg` 迁至本机；业务库 2026-12-20 迁至新加坡 RDS PostgreSQL 18，本地 PG18 + Redis 8 保留，`sub2api` 只绑 `127.0.0.1:18080`） |
 | `https://panel.copenroute.cc` | `byteplus-id` | `127.0.0.1:8807` | `/opt/dpanel` | 中文 DPanel（已接全部 7 台节点） |
 | `https://panel.copenroute.cc/monitor/` | `byteplus-id` | `127.0.0.1:8090` | `/opt/beszel` | Beszel 监控面板（已接全部 7 台节点） |
 | `https://runcc.copenroute.cc` | `byteplus-id` | `127.0.0.1:8790` | `/opt/runcc-shell` | 财神庙反代壳（Node 22 + SQLite，经 `10.88.0.2:18088` 回源上游；配套 `/opt/runcc-relay` `127.0.0.1:8788` 写入新加坡 RDS） |
 
 后台定时任务：
 - `byteplus-id`: 容器 `vendor-sync`（`docker compose` 在 `/opt/vendor-sync`，镜像 `python:3.12-alpine`），`entrypoint.sh` 每 15 分钟整点（:00/:15/:30/:45）跑一轮「录入台 → 供货追踪」同步；环境文件 `/etc/vendor-sync.env`，日志 `docker logs vendor-sync`。2026-12-19 从 crontab 迁为容器（旧 crontab 已移除，备份 `/root/crontab.bak.20261219`）。
+
+托管数据库（2026-12-20 起）：
+- 新加坡 RDS PostgreSQL 18.7：`pgm-t4nvlj4lwy80noo6uo.pgsql.singapore.rds.aliyuncs.com:5432`，业务库 `vm2api`（账号 `vm2api_app`）与 `sub2api`（账号 `sub2api_app`）。
+- 应用从 `byteplus-id` 直连（约 20ms，不加密连接）。`vm2api` 在 `/opt/vm2api/.env` 的 `DATABASE_URL` 配完整连接串；`sub2api` 在 `.env` 的 `SUB2API_DATABASE_*` 配连接参数，由 `docker-compose.override.yml` 覆盖默认的本地数据库地址。
+- 真实密码只在服务器 `/opt/*/.env`，不进仓库。本地 `vm2api-postgres`、`sub2api-postgres` 容器仍在，只作回退，当前无应用连接。
 
 ---
 

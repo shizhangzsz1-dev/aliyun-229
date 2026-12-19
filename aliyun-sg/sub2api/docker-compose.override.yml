@@ -5,6 +5,14 @@ services:
   sub2api:
     security_opt:
       - seccomp=unconfined
+    environment:
+      # 外部托管 PostgreSQL 连接（未设置时回退到 compose 内的 postgres 容器）
+      DATABASE_HOST: ${SUB2API_DATABASE_HOST:-postgres}
+      DATABASE_PORT: ${SUB2API_DATABASE_PORT:-5432}
+      DATABASE_USER: ${SUB2API_DATABASE_USER:-sub2api}
+      DATABASE_PASSWORD: ${SUB2API_DATABASE_PASSWORD:-sub2api}
+      DATABASE_DBNAME: ${SUB2API_DATABASE_DBNAME:-sub2api}
+      DATABASE_SSLMODE: ${SUB2API_DATABASE_SSLMODE:-disable}
     ports: !override
       - "127.0.0.1:18080:8080"
   sub2api-proxy:
