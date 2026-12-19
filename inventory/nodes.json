@@ -56,8 +56,8 @@
         { "name": "dpanel", "dir": "/opt/dpanel", "ports": ["127.0.0.1:8807"] },
         { "name": "beszel", "dir": "/opt/beszel", "ports": ["127.0.0.1:8090"] },
         { "name": "agent2api", "dir": "/opt/agent2api", "ports": ["127.0.0.1:3065"] },
-        { "name": "vm2api", "dir": "/opt/vm2api", "ports": ["127.0.0.1:8787", "127.0.0.1:5432", "127.0.0.1:6379", "127.0.0.1:6380"] },
-        { "name": "sub2api", "dir": "/opt/sub2api", "ports": ["127.0.0.1:18080"], "note": "migrated from aliyun-sg on 2026-12-15 with own PG18 + Redis 8" },
+        { "name": "vm2api", "dir": "/opt/vm2api", "ports": ["127.0.0.1:8787", "127.0.0.1:6379", "127.0.0.1:6380"], "note": "database on Singapore RDS PostgreSQL 18" },
+        { "name": "sub2api", "dir": "/opt/sub2api", "ports": ["127.0.0.1:18080"], "note": "migrated from aliyun-sg on 2026-12-15; database on Singapore RDS PostgreSQL 18, Redis 8 local" },
         { "name": "sub2api-proxy", "dir": "/opt/sub2api/proxy", "ports": ["127.0.0.1:8080"], "note": "magic proxy front for sub2api; bound to loopback only" },
         { "name": "runcc-shell", "dir": "/opt/runcc-shell", "ports": ["127.0.0.1:8790"] },
         { "name": "runcc-relay-writer", "dir": "/opt/runcc-relay", "ports": ["127.0.0.1:8788"] },
@@ -296,6 +296,17 @@
     { "domain": "runcc.copenroute.cc", "upstream": "127.0.0.1:8790", "node": "byteplus-id", "service": "runcc-shell (egress via 10.88.0.2:18088)", "dir": "/opt/runcc-shell" }
   ],
   "external_dependencies": {
+    "database_policy": "All MySQL and PostgreSQL workloads must use Aliyun Singapore RDS managed instances; never create mysql/postgres containers inside the cluster.",
+    "rds_postgresql": {
+      "host": "pgm-t4nvlj4lwy80noo6uo.pgsql.singapore.rds.aliyuncs.com",
+      "port": 5432,
+      "engine": "PostgreSQL 18.7",
+      "databases": {
+        "vm2api": "vm2api_app",
+        "sub2api": "sub2api_app"
+      },
+      "consumers": ["byteplus-id:/opt/vm2api", "byteplus-id:/opt/sub2api"]
+    },
     "runcc_mysql_rds": {
       "host": "rm-t4njmkqywjl160zbdbo.mysql.singapore.rds.aliyuncs.com",
       "port": 3306,

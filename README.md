@@ -19,7 +19,7 @@
 │   ├── dpanel/docker-compose.yml               # 中文 DPanel 容器管理面板 (127.0.0.1:8807)
 │   ├── beszel/docker-compose.yml               # Beszel 监控中心与本机 Agent (127.0.0.1:8090)
 │   ├── agent2api/docker-compose.yml            # Agent2API (127.0.0.1:3065)
-│   ├── vm2api/docker-compose.yml               # VM2API + PG18 + 双 Redis 8 (127.0.0.1:8787)
+│   ├── vm2api/docker-compose.yml               # VM2API + 双 Redis 8，业务库用新加坡 RDS PostgreSQL (127.0.0.1:8787)
 │   ├── runcc-shell/
 │   │   ├── docker-compose.yml                  # 财神庙反代壳 (127.0.0.1:8790, 经新加坡代理回源)
 │   │   ├── server.mjs                          # Node 22 + node:sqlite Durable Object 运行时
@@ -40,6 +40,8 @@
     ├── ssh/config.example                      # 在线节点 ~/.ssh/config 免密模板（229/236/136 已退役）
     └── workbuddy/models.example.json           # WorkBuddy 22 模型接入模板 (https://sub.copenroute.cc)
 ```
+
+> **数据库规则（2026-12-20）**：所有 MySQL / PostgreSQL 业务库统一放阿里云新加坡 RDS 托管实例，**禁止在容器内自建 MySQL / PostgreSQL**。托管实例地址与账号见 [CLUSTER.md](./CLUSTER.md)「托管数据库」一节。
 
 ## 快速入口
 

@@ -64,8 +64,8 @@ ssh -o BatchMode=yes aliyun-hz     # 杭州 Worker   (47.98.17.245)
 | 域名 | 宿主机 | 内部反代目标 | 目录 | 说明 |
 | :--- | :--- | :--- | :--- | :--- |
 | `https://agent.copenroute.cc` | `byteplus-id` | `127.0.0.1:3065` | `/opt/agent2api` | Agent2API |
-| `https://vm.copenroute.cc` | `byteplus-id` | `127.0.0.1:8787` | `/opt/vm2api` | VM2API + 双 Redis 8；业务库 2026-12-20 迁至新加坡 RDS PostgreSQL 18，本地 PG18 容器保留作回退 |
-| `https://sub.copenroute.cc` | `byteplus-id` | `127.0.0.1:8080` | `/opt/sub2api` | Sub2API + `sub2api-proxy`（2026-12-15 从 `aliyun-sg` 迁至本机；业务库 2026-12-20 迁至新加坡 RDS PostgreSQL 18，本地 PG18 + Redis 8 保留，`sub2api` 只绑 `127.0.0.1:18080`） |
+| `https://vm.copenroute.cc` | `byteplus-id` | `127.0.0.1:8787` | `/opt/vm2api` | VM2API + 双 Redis 8；业务库用新加坡 RDS PostgreSQL 18 |
+| `https://sub.copenroute.cc` | `byteplus-id` | `127.0.0.1:8080` | `/opt/sub2api` | Sub2API + `sub2api-proxy`（2026-12-15 从 `aliyun-sg` 迁至本机；业务库用新加坡 RDS PostgreSQL 18，Redis 8 本机，`sub2api` 只绑 `127.0.0.1:18080`） |
 | `https://panel.copenroute.cc` | `byteplus-id` | `127.0.0.1:8807` | `/opt/dpanel` | 中文 DPanel（已接全部 7 台节点） |
 | `https://panel.copenroute.cc/monitor/` | `byteplus-id` | `127.0.0.1:8090` | `/opt/beszel` | Beszel 监控面板（已接全部 7 台节点） |
 | `https://runcc.copenroute.cc` | `byteplus-id` | `127.0.0.1:8790` | `/opt/runcc-shell` | 财神庙反代壳（Node 22 + SQLite，经 `10.88.0.2:18088` 回源上游；配套 `/opt/runcc-relay` `127.0.0.1:8788` 写入新加坡 RDS） |
@@ -73,10 +73,12 @@ ssh -o BatchMode=yes aliyun-hz     # 杭州 Worker   (47.98.17.245)
 后台定时任务：
 - `byteplus-id`: 容器 `vendor-sync`（`docker compose` 在 `/opt/vendor-sync`，镜像 `python:3.12-alpine`），`entrypoint.sh` 每 15 分钟整点（:00/:15/:30/:45）跑一轮「录入台 → 供货追踪」同步；环境文件 `/etc/vendor-sync.env`，日志 `docker logs vendor-sync`。2026-12-19 从 crontab 迁为容器（旧 crontab 已移除，备份 `/root/crontab.bak.20261219`）。
 
-托管数据库（2026-12-20 起）：
-- 新加坡 RDS PostgreSQL 18.7：`pgm-t4nvlj4lwy80noo6uo.pgsql.singapore.rds.aliyuncs.com:5432`，业务库 `vm2api`（账号 `vm2api_app`）与 `sub2api`（账号 `sub2api_app`）。
-- 应用从 `byteplus-id` 直连（约 20ms，不加密连接）。`vm2api` 在 `/opt/vm2api/.env` 的 `DATABASE_URL` 配完整连接串；`sub2api` 在 `.env` 的 `SUB2API_DATABASE_*` 配连接参数，由 `docker-compose.override.yml` 覆盖默认的本地数据库地址。
-- 真实密码只在服务器 `/opt/*/.env`，不进仓库。本地 `vm2api-postgres`、`sub2api-postgres` 容器仍在，只作回退，当前无应用连接。
+托管数据库（2026-12-20 起，**硬性规则**）：
+- **所有 MySQL / PostgreSQL 业务库一律放阿里云新加坡 RDS 托管实例，禁止在容器内自建 MySQL / PostgreSQL。** 新业务上线时在 RDS 上建独立库和独立账号，应用按地址+账号连接；不要再往 docker-compose 里加 `mysql` / `postgres` 服务。
+- PostgreSQL（RDS PG 18.7）：`pgm-t4nvlj4lwy80noo6uo.pgsql.singapore.rds.aliyuncs.com:5432`，业务库 `vm2api`（账号 `vm2api_app`）与 `sub2api`（账号 `sub2api_app`）。
+- MySQL（RDS MySQL，新加坡）：`rm-t4njmkqywjl160zbdbo.mysql.singapore.rds.aliyuncs.com:3306`，业务库 `runcc_invite`；国内机经隧道对接口 `10.88.0.2:3306` 访问。
+- 应用从 `byteplus-id` 直连云库（约 20ms，不加密连接）。`vm2api` 在 `/opt/vm2api/.env` 的 `DATABASE_URL` 配完整连接串；`sub2api` 在 `.env` 的 `SUB2API_DATABASE_*` 配连接参数，由 `docker-compose.override.yml` 覆盖默认数据库地址。
+- 真实密码只在服务器 `/opt/*/.env`，不进仓库。
 
 ---
 
@@ -84,7 +86,7 @@ ssh -o BatchMode=yes aliyun-hz     # 杭州 Worker   (47.98.17.245)
 
 1. **CentOS 7 内核 3.10（只剩 `byteplus-id`）**：
    - `aliyun-sg` 已于 2026-12-19 重装为 Ubuntu 24.04 / 内核 6.8，不再需要这条例外。
-   - 运行新版 Alpine/Debian 容器（`postgres:18-alpine`、`redis:8-alpine`、`node:22-alpine`、`caddy:2-alpine`、`dpanel`、`beszel`、`vm2api`、`agent2api`）必须添加：
+   - 运行新版 Alpine/Debian 容器（`redis:8-alpine`、`node:22-alpine`、`caddy:2-alpine`、`dpanel`、`beszel`、`vm2api`、`agent2api`）必须添加：
      ```yaml
      security_opt:
        - seccomp=unconfined
